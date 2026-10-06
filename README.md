@@ -2,5 +2,5 @@
 Projeto para a disciplina Visualização de Informação
 
 # Autores
-- @EduardoRomano44
-- @samuelvinhas
+- [Eduardo Romano](https://github.com/EduardoRomano44)
+- [Samuel Vinhas](https://github.com/samuelvinhas)
