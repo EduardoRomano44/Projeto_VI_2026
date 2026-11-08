@@ -1,54 +1,108 @@
 import { useEffect, useRef } from 'react';
-import { axisBottom, axisLeft, max, scaleBand, scaleLinear, select } from 'd3';
+import { axisBottom, axisLeft, axisTop, max, scaleBand, scaleLinear, select } from 'd3';
 
-const formatNumber = new Intl.NumberFormat('pt-PT');
+const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
+const series = [
+  { key: 'forest', color: '#74bb42', label: 'Forest Stands' },
+  { key: 'shrubland', color: '#f5aa3c', label: 'Shrubland' },
+  { key: 'agricultural', color: '#a590d4', label: 'Agricultural' },
+];
 
-export default function BarChart({ data, metric, label, unit }) {
+export default function BarChart({ data, normalized, priority, title }) {
   const plotRef = useRef(null);
+  const firstRender = useRef(true);
 
   useEffect(() => {
-    // React gere o SVG; D3 gere apenas os elementos dentro deste grupo.
     const plot = select(plotRef.current);
-    const width = 820;
-    const height = 300;
-    const x = scaleBand()
-      .domain(data.map((item) => item.year))
-      .range([0, width])
-      .padding(0.35);
-    const y = scaleLinear()
-      .domain([0, max(data, (item) => item[metric]) || 1])
-      .nice()
-      .range([height, 0]);
+    const width = 780;
+    const height = Math.max(365, data.length * 34);
+    const transition = plot.transition().duration(firstRender.current ? 0 : 650);
+    const orderedSeries = priority === 'total'
+      ? series
+      : [series.find((item) => item.key === priority), ...series.filter((item) => item.key !== priority)];
+    const totals = data.map((item) => orderedSeries.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0));
+    const chartData = data.map((item, index) => ({
+      ...item,
+      values: orderedSeries.map((itemSeries) => normalized ? (item[itemSeries.key] / totals[index]) * 100 : item[itemSeries.key]),
+    }));
+    const x = scaleLinear().domain([0, normalized ? 100 : max(chartData, (item) => item.values.reduce((sum, value) => sum + value, 0)) || 1]).nice().range([0, width]);
+    const y = scaleBand().domain(chartData.map((item) => item.label)).range([0, height]).padding(0.32);
 
-    plot.append('g').attr('class', 'grid')
-      .call(axisLeft(y).ticks(5).tickSize(-width).tickFormat(''));
-    plot.append('g').attr('class', 'axis')
-      .call(axisLeft(y).ticks(5).tickSize(0).tickPadding(12)
-        .tickFormat((value) => formatNumber.format(value)));
-    plot.append('g').attr('class', 'axis')
-      .attr('transform', `translate(0,${height})`)
-      .call(axisBottom(x).tickSize(0).tickPadding(16));
+    const grid = plot.select('.grid').empty() ? plot.append('g').attr('class', 'grid') : plot.select('.grid');
+    const xAxis = plot.select('.x-axis').empty() ? plot.append('g').attr('class', 'axis x-axis') : plot.select('.x-axis');
+    const topAxis = plot.select('.x-axis-top').empty() ? plot.append('g').attr('class', 'axis x-axis-top') : plot.select('.x-axis-top');
+    const yAxis = plot.select('.y-axis').empty() ? plot.append('g').attr('class', 'axis y-axis') : plot.select('.y-axis');
+    grid.attr('transform', `translate(0,${height})`).transition(transition).call(axisBottom(x).ticks(5).tickSize(-height).tickFormat(''));
+    xAxis.attr('transform', `translate(0,${height})`).transition(transition).call(axisBottom(x).ticks(5).tickSize(0).tickPadding(12).tickFormat((value) => normalized ? `${value}%` : formatNumber.format(value)));
+    topAxis.transition(transition).call(axisTop(x).ticks(5).tickSize(0).tickPadding(12).tickFormat((value) => normalized ? `${value}%` : formatNumber.format(value)));
+    yAxis.transition(transition).call(axisLeft(y).tickSize(0).tickPadding(12));
 
-    plot.append('g').selectAll('rect')
-      .data(data, (item) => item.year)
-      .join('rect')
-      .attr('class', 'bar')
-      .attr('x', (item) => x(item.year))
-      .attr('y', (item) => y(item[metric]))
-      .attr('width', x.bandwidth())
-      .attr('height', (item) => height - y(item[metric]))
-      .attr('rx', 4)
-      .append('title')
-      .text((item) => `${item.year}: ${formatNumber.format(item[metric])} ${unit}`);
+    const barLayer = plot.select('.bar-layer').empty() ? plot.append('g').attr('class', 'bar-layer') : plot.select('.bar-layer');
+    const bars = barLayer.selectAll('.bar-row').data(chartData, (item) => item.label);
+    bars.exit().transition(transition).style('opacity', 0).remove();
+    const enteringBars = bars.enter().append('g').attr('class', 'bar-row').style('opacity', 0);
+    const updatedBars = enteringBars.merge(bars);
+    updatedBars.transition(transition).style('opacity', 1).attr('transform', (item) => `translate(0,${y(item.label)})`);
 
-    return () => { plot.selectAll('*').remove(); };
-  }, [data, metric, unit]);
+    let tooltip = plot.select('.chart-tooltip');
+    if (tooltip.empty()) {
+      tooltip = plot.append('g').attr('class', 'chart-tooltip').style('display', 'none');
+      tooltip.append('rect').attr('class', 'tooltip-background').attr('width', 300).attr('height', 196).attr('rx', 4);
+      tooltip.append('text').attr('class', 'tooltip-title').attr('x', 18).attr('y', 30);
+      tooltip.append('g').attr('class', 'tooltip-details');
+      tooltip.append('line').attr('class', 'tooltip-divider').attr('x1', 18).attr('x2', 282).attr('y1', 150).attr('y2', 150);
+      tooltip.append('text').attr('class', 'tooltip-total').attr('x', 18).attr('y', 180);
+    }
+    const tooltipDetails = tooltip.select('.tooltip-details');
+    const showTooltip = (event, item) => {
+      const total = item.forest + item.shrubland + item.agricultural;
+      const tooltipY = Math.min(Math.max(0, y(item.label) - 74), height - 196);
+      plot.selectAll('.bar-row').classed('hovered', (row) => row.label === item.label);
+      tooltip.attr('transform', `translate(${Math.max(8, width - 308)},${tooltipY})`).style('display', null);
+      tooltip.select('.tooltip-title').text(item.label);
+      tooltipDetails.selectAll('*').remove();
+      [
+        { label: 'Forest Stands', value: item.forest, color: '#74bb42' },
+        { label: 'Shrubland', value: item.shrubland, color: '#f5aa3c' },
+        { label: 'Agricultural', value: item.agricultural, color: '#a590d4' },
+      ].forEach((entry, index) => {
+        const row = tooltipDetails.append('g').attr('transform', `translate(18,${59 + index * 29})`);
+        row.append('rect').attr('width', 15).attr('height', 15).attr('fill', entry.color);
+        row.append('text').attr('class', 'tooltip-label').attr('x', 26).attr('y', 13).text(entry.label);
+        row.append('text').attr('class', 'tooltip-value').attr('x', 264).attr('y', 13).attr('text-anchor', 'end')
+          .text(`${formatNumber.format(entry.value)} ha (${((entry.value / total) * 100).toFixed(1)}%)`);
+      });
+      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ha`);
+    };
+    const hideTooltip = () => {
+      plot.selectAll('.bar-row').classed('hovered', false);
+      tooltip.style('display', 'none');
+    };
+    const segments = updatedBars.selectAll('.bar-segment').data((item) => orderedSeries.map((itemSeries, seriesIndex) => ({
+      item,
+      itemSeries,
+      start: item.values.slice(0, seriesIndex).reduce((sum, value) => sum + value, 0),
+      end: item.values.slice(0, seriesIndex + 1).reduce((sum, value) => sum + value, 0),
+    })), (segment) => segment.itemSeries.key);
+    segments.exit().transition(transition).attr('width', 0).remove();
+    const enteringSegments = segments.enter().append('rect').attr('class', 'bar-segment').attr('y', 0).attr('width', 0).attr('rx', 2);
+    enteringSegments.merge(segments)
+      .attr('fill', (segment) => segment.itemSeries.color)
+      .attr('height', y.bandwidth())
+      .on('mouseenter', (event, segment) => showTooltip(event, segment.item))
+      .on('mouseleave', hideTooltip)
+      .transition(transition)
+      .attr('x', (segment) => x(segment.start))
+      .attr('width', (segment) => x(segment.end) - x(segment.start));
+
+    firstRender.current = false;
+    return () => { plot.selectAll('*').interrupt(); };
+  }, [data, normalized, priority]);
 
   return (
-    <svg className="bar-chart" viewBox="0 0 920 370" role="img" aria-labelledby="chart-title chart-description">
-      <title id="chart-title">{label} por ano — dados de demonstração</title>
-      <desc id="chart-description">Gráfico de barras de 2020 a 2025. Os valores estão também disponíveis na tabela abaixo.</desc>
-      <g ref={plotRef} transform="translate(75,20)" />
+    <svg className="bar-chart" viewBox={`0 0 900 ${Math.max(420, data.length * 34 + 55)}`} role="img" aria-label={title}>
+      <desc id="chart-description">Gráfico de barras empilhadas por cobertura do solo.</desc>
+      <g ref={plotRef} transform="translate(110,20)" />
     </svg>
   );
 }

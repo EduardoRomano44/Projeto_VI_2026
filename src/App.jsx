@@ -1,55 +1,43 @@
-import { useState } from 'react';
-import BarChart from './components/BarChart.jsx';
-import { exampleData, metrics } from './data/example.js';
-
-const formatNumber = new Intl.NumberFormat('pt-PT');
+import { useMemo, useState } from 'react';
+import logo from './assets/Logo.png';
+import githubLogo from './assets/github-logo.png';
+import RankingBurnedArea from './components/RankingBurnedArea.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import { coverages, getRankingRows, years } from './data/example.js';
 
 export default function App() {
-  const [metric, setMetric] = useState('area');
-  const { label, unit } = metrics[metric];
+  const [chartType, setChartType] = useState('burned-area');
+  const [rankingsOpen, setRankingsOpen] = useState(true);
+  const [groupBy, setGroupBy] = useState('district');
+  const [year, setYear] = useState(2025);
+  const [priority, setPriority] = useState('total');
+  const [sortDescending, setSortDescending] = useState(true);
+  const [normalized, setNormalized] = useState(false);
+
+  const rows = useMemo(() => {
+    const source = getRankingRows(groupBy, year);
+    const getPriorityValue = (item) => {
+      const value = priority === 'total' ? item.forest + item.shrubland + item.agricultural : item[priority];
+      if (!normalized) return value;
+      const total = item.forest + item.shrubland + item.agricultural;
+      return total ? value / total : 0;
+    };
+    const sorted = [...source].sort((a, b) => getPriorityValue(b) - getPriorityValue(a));
+    return sortDescending ? sorted : sorted.reverse();
+  }, [groupBy, normalized, priority, sortDescending, year]);
 
   return (
-    <div className="app">
-      <header className="site-header">
-        <a className="brand" href="#inicio"><span className="brand-mark" aria-hidden="true">VI</span> Território em foco</a>
-        <span className="project-label">Visualização de Informação | 2026</span>
+    <div className="app-shell">
+      <header className="topbar">
+        <a className="topbar-brand" href="#inicio"><img src={logo} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
+        <div className="topbar-links"><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
-
-      <main id="inicio">
-        <section className="intro" aria-labelledby="page-title">
-          <p className="eyebrow">Incêndios em Portugal</p>
-          <h1 id="page-title">Explorar os dados.<br />Compreender o território.</h1>
-          <p className="intro-description">Um ponto de partida para visualizar a evolução dos incêndios e das áreas ardidas em Portugal.</p>
-        </section>
-
-        <section className="chart-panel" aria-labelledby="section-title">
-          <div className="panel-header">
-            <div>
-              <p className="eyebrow">Uma primeira perspetiva</p>
-              <h2 id="section-title">Evolução anual</h2>
-            </div>
-            <label className="metric-control">
-              Indicador
-              <select value={metric} onChange={(event) => setMetric(event.target.value)}>
-                {Object.entries(metrics).map(([key, item]) => <option key={key} value={key}>{item.label}</option>)}
-              </select>
-            </label>
-          </div>
-          <p className="demo-notice">Dados de demonstração | Valores fictícios para o protótipo inicial.</p>
-          <p className="chart-unit">{label} ({unit})</p>
-          <BarChart data={exampleData} metric={metric} label={label} unit={unit} />
-          <details className="data-details">
-            <summary>Consultar valores em tabela</summary>
-            <table>
-              <caption>{label} por ano - dados fictícios</caption>
-              <thead><tr><th scope="col">Ano</th><th scope="col">{label} ({unit})</th></tr></thead>
-              <tbody>{exampleData.map((item) => <tr key={item.year}><th scope="row">{item.year}</th><td>{formatNumber.format(item[metric])}</td></tr>)}</tbody>
-            </table>
-          </details>
-        </section>
-      </main>
-
-      <footer>Projeto VI 2026 <span>Eduardo Romano - Samuel Vinhas</span></footer>
+      <div className="workspace">
+        <Sidebar chartType={chartType} rankingsOpen={rankingsOpen} setChartType={setChartType} setRankingsOpen={setRankingsOpen} coverages={coverages} />
+        <div className="main-content" id="inicio">
+          <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} priority={priority} setPriority={setPriority} coverages={coverages} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />
+        </div>
+      </div>
     </div>
   );
 }
