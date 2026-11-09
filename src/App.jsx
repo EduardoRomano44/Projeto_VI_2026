@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import logo from './assets/Logo.png';
 import githubLogo from './assets/github-logo.png';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -29,7 +28,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="topbar-brand" href="#inicio"><img src={logo} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
+        <a className="topbar-brand" href="#inicio"><img src="/logo.png" alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
         <div className="topbar-links"><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
