@@ -8,9 +8,11 @@ const series = [
   { key: 'agricultural', color: '#a590d4', label: 'Agricultural' },
 ];
 
-export default function BarChart({ data, normalized, priority, title }) {
+export default function BarChart({ data, normalized, priority, title, onBarClick }) {
   const plotRef = useRef(null);
   const firstRender = useRef(true);
+  const onBarClickRef = useRef(onBarClick);
+  onBarClickRef.current = onBarClick;
 
   useEffect(() => {
     const plot = select(plotRef.current);
@@ -23,7 +25,7 @@ export default function BarChart({ data, normalized, priority, title }) {
     const totals = data.map((item) => orderedSeries.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0));
     const chartData = data.map((item, index) => ({
       ...item,
-      values: orderedSeries.map((itemSeries) => normalized ? (item[itemSeries.key] / totals[index]) * 100 : item[itemSeries.key]),
+      values: orderedSeries.map((itemSeries) => normalized ? (totals[index] ? (item[itemSeries.key] / totals[index]) * 100 : 0) : item[itemSeries.key]),
     }));
     const x = scaleLinear().domain([0, normalized ? 100 : max(chartData, (item) => item.values.reduce((sum, value) => sum + value, 0)) || 1]).nice().range([0, width]);
     const y = scaleBand().domain(chartData.map((item) => item.label)).range([0, height]).padding(0.32);
@@ -70,7 +72,7 @@ export default function BarChart({ data, normalized, priority, title }) {
         row.append('rect').attr('width', 15).attr('height', 15).attr('fill', entry.color);
         row.append('text').attr('class', 'tooltip-label').attr('x', 26).attr('y', 13).text(entry.label);
         row.append('text').attr('class', 'tooltip-value').attr('x', 264).attr('y', 13).attr('text-anchor', 'end')
-          .text(`${formatNumber.format(entry.value)} ha (${((entry.value / total) * 100).toFixed(1)}%)`);
+          .text(`${formatNumber.format(entry.value)} ha (${(total ? (entry.value / total) * 100 : 0).toFixed(1)}%)`);
       });
       tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ha`);
     };
@@ -91,6 +93,12 @@ export default function BarChart({ data, normalized, priority, title }) {
       .attr('height', y.bandwidth())
       .on('mouseenter', (event, segment) => showTooltip(event, segment.item))
       .on('mouseleave', hideTooltip)
+      .on('click', (event, segment) => {
+        if (!onBarClickRef.current) return;
+        hideTooltip();
+        onBarClickRef.current(segment.item);
+      })
+      .style('cursor', onBarClick ? 'pointer' : null)
       .transition(transition)
       .attr('x', (segment) => x(segment.start))
       .attr('width', (segment) => x(segment.end) - x(segment.start));

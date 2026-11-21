@@ -3,7 +3,7 @@ import logo from './assets/Logo.png';
 import githubLogo from './assets/github-logo.png';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import Sidebar from './components/Sidebar.jsx';
-import { coverages, getRankingRows, years } from './data/aggregate.js';
+import { coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
 import { loadData } from './data/loadData.js';
 
 export default function App() {
@@ -11,6 +11,7 @@ export default function App() {
   const [rankingsOpen, setRankingsOpen] = useState(true);
   const [groupBy, setGroupBy] = useState('district');
   const [year, setYear] = useState(2025);
+  const [district, setDistrict] = useState('01');
   const [priority, setPriority] = useState('total');
   const [sortDescending, setSortDescending] = useState(true);
   const [normalized, setNormalized] = useState(false);
@@ -29,7 +30,7 @@ export default function App() {
 
   const rows = useMemo(() => {
     if (status !== 'ready') return [];
-    const source = getRankingRows(groupBy, year);
+    const source = getRankingRows(groupBy, year, district);
     const getPriorityValue = (item) => {
       const value = priority === 'total' ? item.forest + item.shrubland + item.agricultural : item[priority];
       if (!normalized) return value;
@@ -38,7 +39,17 @@ export default function App() {
     };
     const sorted = [...source].sort((a, b) => getPriorityValue(b) - getPriorityValue(a));
     return sortDescending ? sorted : sorted.reverse();
-  }, [groupBy, normalized, priority, sortDescending, status, year]);
+  }, [district, groupBy, normalized, priority, sortDescending, status, year]);
+
+  const handleBarClick = (row) => {
+    if (groupBy === 'year') {
+      setYear(row.key);
+      setGroupBy('district');
+    } else if (groupBy === 'district') {
+      setDistrict(row.key);
+      setGroupBy('municipality');
+    }
+  };
 
   return (
     <div className="app-shell">
@@ -51,7 +62,7 @@ export default function App() {
         <div className="main-content" id="inicio">
           {status === 'loading' && <p>Loading data…</p>}
           {status === 'error' && <p>Could not load data.</p>}
-          {status === 'ready' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} priority={priority} setPriority={setPriority} coverages={coverages} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />}
+          {status === 'ready' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} coverages={coverages} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />}
         </div>
       </div>
     </div>

@@ -42,21 +42,32 @@ export function aggregate(fires, key) {
   return rollup(fires, summarize, keyOf);
 }
 
-const toRankingRow = (label, stats) => ({
+const toRankingRow = (key, label, stats) => ({
+  key,
   label,
   forest: stats?.pov ?? 0,
   shrubland: stats?.mato ?? 0,
   agricultural: stats?.agri ?? 0,
 });
 
-export function getRankingRows(groupBy, year) {
+export function getDistricts() {
+  return getLoadedData()?.meta.distritos ?? [];
+}
+
+export function getRankingRows(groupBy, year, district) {
   const data = getLoadedData();
   if (!data) return [];
   const { meta, fires } = data;
   if (groupBy === 'district') {
     const byDistrict = aggregate(filterFires(fires, { ano: year }), 'di');
-    return meta.distritos.map(({ code, name }) => toRankingRow(name, byDistrict.get(code)));
+    return meta.distritos.map(({ code, name }) => toRankingRow(code, name, byDistrict.get(code)));
+  }
+  if (groupBy === 'municipality') {
+    const byMunicipality = aggregate(filterFires(fires, { ano: year, di: district }), 'dico');
+    return meta.concelhos
+      .filter((concelho) => concelho.di === district)
+      .map(({ code, name }) => toRankingRow(code, name, byMunicipality.get(code)));
   }
   const byYear = aggregate(fires, 'ano');
-  return meta.anos.map((ano) => toRankingRow(String(ano), byYear.get(ano)));
+  return meta.anos.map((ano) => toRankingRow(ano, String(ano), byYear.get(ano)));
 }
