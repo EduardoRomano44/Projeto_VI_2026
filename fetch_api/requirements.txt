@@ -1,2 +1,5 @@
 requests
 pyproj
+geopandas
+shapely
+pyogrio
