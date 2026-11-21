@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { axisBottom, axisLeft, axisTop, max, scaleBand, scaleLinear, select } from 'd3';
 
-const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
+const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
 const series = [
   { key: 'forest', color: '#74bb42', label: 'Forest Stands' },
   { key: 'shrubland', color: '#f5aa3c', label: 'Shrubland' },
