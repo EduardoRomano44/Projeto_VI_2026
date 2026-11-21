@@ -61,6 +61,9 @@ h1 { margin: 0; color: #304b3d; font-family: Georgia, serif; font-size: clamp(26
 .sort-buttons button.selected { background: #e8efe7; color: #2f6344; }
 .checkbox-control { display: flex !important; align-items: center; gap: 8px !important; height: 32px; margin-left: auto; color: #4a5e50 !important; letter-spacing: .03em !important; }
 .checkbox-control input { width: 14px; height: 14px; accent-color: #46764e; }
+.help-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid #b9c6ba; border-radius: 50%; color: #4a5e50; font-size: 11px; font-weight: 600; cursor: help; }
+.help-icon::after { content: attr(data-tooltip); position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; width: 240px; padding: 8px 10px; border-radius: 4px; background: #354d40; color: #fbfcfa; font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.4; text-transform: none; white-space: normal; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.help-icon:hover::after, .help-icon:focus::after { opacity: 1; }
 .chart-card { padding-top: 29px; }
 .chart-meta { display: flex; justify-content: space-between; margin: 0 12px 4px 110px; color: #8a948c; font-size: 11px; letter-spacing: .04em; }
 .bar-chart { display: block; width: 100%; height: auto; overflow: visible; }

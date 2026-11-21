@@ -245,8 +245,8 @@ def main():
     if not args.caop.exists():
         parser.error(f'CAOP não encontrada: {args.caop}')
 
-    distritos = ler_camada(args.caop, 'cont_distritos', ['dt', 'distrito'])
-    concelhos = ler_camada(args.caop, 'cont_municipios', ['dtmn', 'municipio', 'distrito_ilha'])
+    distritos = ler_camada(args.caop, 'cont_distritos', ['dt', 'distrito', 'area_ha'])
+    concelhos = ler_camada(args.caop, 'cont_municipios', ['dtmn', 'municipio', 'distrito_ilha', 'area_ha'])
     distritos['dt'] = distritos['dt'].astype(str).str.zfill(2)
     concelhos['dtmn'] = concelhos['dtmn'].astype(str).str.zfill(4)
     codigos_concelho = set(concelhos['dtmn'])
@@ -274,10 +274,14 @@ def main():
     })
     escrever_json(saida / 'meta.json', {
         'anos': sorted(anos),
-        'distritos': [{'code': c, 'name': n} for c, n in sorted(zip(distritos['dt'], distritos['distrito']))],
+        'area_continente_ha': numero(distritos['area_ha'].sum()),
+        'distritos': [
+            {'code': c, 'name': n, 'area_ha': numero(a)}
+            for c, n, a in sorted(zip(distritos['dt'], distritos['distrito'], distritos['area_ha']))
+        ],
         'concelhos': [
-            {'code': c, 'name': n, 'di': c[:2]}
-            for c, n in sorted(zip(concelhos['dtmn'], concelhos['municipio']))
+            {'code': c, 'name': n, 'di': c[:2], 'area_ha': numero(a)}
+            for c, n, a in sorted(zip(concelhos['dtmn'], concelhos['municipio'], concelhos['area_ha']))
         ],
         'causas_tipo': sorted({r['causa_tipo'] for r in todos}),
         'causas': dict(sorted(causas.items())),

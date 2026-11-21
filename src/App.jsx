@@ -34,8 +34,7 @@ export default function App() {
     const getPriorityValue = (item) => {
       const value = priority === 'total' ? item.forest + item.shrubland + item.agricultural : item[priority];
       if (!normalized) return value;
-      const total = item.forest + item.shrubland + item.agricultural;
-      return total ? value / total : 0;
+      return item.area ? value / item.area : 0;
     };
     const sorted = [...source].sort((a, b) => getPriorityValue(b) - getPriorityValue(a));
     return sortDescending ? sorted : sorted.reverse();
