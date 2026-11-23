@@ -2,13 +2,7 @@ import { useEffect, useRef } from 'react';
 import { axisBottom, axisLeft, axisTop, max, scaleBand, scaleLinear, select } from 'd3';
 
 const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
-const series = [
-  { key: 'forest', color: '#74bb42', label: 'Forest Stands' },
-  { key: 'shrubland', color: '#f5aa3c', label: 'Shrubland' },
-  { key: 'agricultural', color: '#a590d4', label: 'Agricultural' },
-];
-
-export default function BarChart({ data, normalized, priority, title, onBarClick }) {
+export default function BarChart({ data, normalized, priority, title, onBarClick, series, unit = 'ha', onlyPriority = false, totalLabel = 'TOTAL' }) {
   const plotRef = useRef(null);
   const firstRender = useRef(true);
   const onBarClickRef = useRef(onBarClick);
@@ -21,11 +15,14 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
     const transition = plot.transition().duration(firstRender.current ? 0 : 650);
     const orderedSeries = priority === 'total'
       ? series
-      : [series.find((item) => item.key === priority), ...series.filter((item) => item.key !== priority)];
-    const chartData = data.map((item) => ({
-      ...item,
-      values: orderedSeries.map((itemSeries) => normalized ? (item.area ? (item[itemSeries.key] / item.area) * 100 : 0) : item[itemSeries.key]),
-    }));
+      : [series.find((item) => item.key === priority), ...(onlyPriority ? [] : series.filter((item) => item.key !== priority))];
+    const chartData = data.map((item) => {
+      const total = series.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0);
+      return {
+        ...item,
+        values: orderedSeries.map((itemSeries) => normalized ? (total ? (item[itemSeries.key] / total) * 100 : 0) : item[itemSeries.key]),
+      };
+    });
     const x = scaleLinear().domain([0, max(chartData, (item) => item.values.reduce((sum, value) => sum + value, 0)) || 1]).nice().range([0, width]);
     const y = scaleBand().domain(chartData.map((item) => item.label)).range([0, height]).padding(0.32);
 
@@ -55,26 +52,27 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
       tooltip.append('text').attr('class', 'tooltip-total').attr('x', 18).attr('y', 180);
     }
     const tooltipDetails = tooltip.select('.tooltip-details');
+    const tooltipOffset = (series.length - 3) * 29;
+    const tooltipHeight = 196 + tooltipOffset;
+    tooltip.select('.tooltip-background').attr('height', tooltipHeight);
+    tooltip.select('.tooltip-divider').attr('y1', 150 + tooltipOffset).attr('y2', 150 + tooltipOffset);
+    tooltip.select('.tooltip-total').attr('y', 180 + tooltipOffset);
     const showTooltip = (event, item) => {
-      const total = item.forest + item.shrubland + item.agricultural;
-      const tooltipY = Math.min(Math.max(0, y(item.label) - 74), height - 196);
+      const total = series.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0);
+      const tooltipY = Math.min(Math.max(0, y(item.label) - 74), height - tooltipHeight);
       plot.selectAll('.bar-row').classed('hovered', (row) => row.label === item.label);
       tooltip.attr('transform', `translate(${Math.max(8, width - 308)},${tooltipY})`).style('display', null);
       tooltip.select('.tooltip-title').text(item.label);
       tooltipDetails.selectAll('*').remove();
-      [
-        { label: 'Forest Stands', value: item.forest, color: '#74bb42' },
-        { label: 'Shrubland', value: item.shrubland, color: '#f5aa3c' },
-        { label: 'Agricultural', value: item.agricultural, color: '#a590d4' },
-      ].forEach((entry, index) => {
+      series.forEach((entry, index) => {
+        const value = item[entry.key];
         const row = tooltipDetails.append('g').attr('transform', `translate(18,${59 + index * 29})`);
         row.append('rect').attr('width', 15).attr('height', 15).attr('fill', entry.color);
         row.append('text').attr('class', 'tooltip-label').attr('x', 26).attr('y', 13).text(entry.label);
         row.append('text').attr('class', 'tooltip-value').attr('x', 264).attr('y', 13).attr('text-anchor', 'end')
-          .text(`${formatNumber.format(entry.value)} ha (${(total ? (entry.value / total) * 100 : 0).toFixed(1)}%)`);
+          .text(`${formatNumber.format(value)} ${unit} (${(total ? (value / total) * 100 : 0).toFixed(1)}%)`);
       });
-      const share = normalized && item.area ?` (${formatNumber.format((total / item.area) * 100)}% of area)` : '';
-      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ha${share}`);
+      tooltip.select('.tooltip-total').text(`${totalLabel}   ${formatNumber.format(total)} ${unit}`);
     };
     const hideTooltip = () => {
       plot.selectAll('.bar-row').classed('hovered', false);
@@ -105,11 +103,11 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
 
     firstRender.current = false;
     return () => { plot.selectAll('*').interrupt(); };
-  }, [data, normalized, priority]);
+  }, [data, normalized, priority, series, unit, onlyPriority, totalLabel]);
 
   return (
     <svg className="bar-chart" viewBox={`0 0 900 ${Math.max(420, data.length * 34 + 55)}`} role="img" aria-label={title}>
-      <desc id="chart-description">Gráfico de barras empilhadas por cobertura do solo.</desc>
+      <desc id="chart-description">{title}</desc>
       <g ref={plotRef} transform="translate(110,20)" />
     </svg>
   );

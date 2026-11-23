@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 import geopandas as gpd
 import pandas as pd
 import pyogrio
+import shapely
 from shapely import make_valid
 from shapely.geometry import mapping
 
@@ -116,7 +117,7 @@ def arredondar(coords):
 
 
 def geometria_json(geom):
-    g = mapping(geom)
+    g = mapping(shapely.orient_polygons(geom, exterior_cw=True))
     return {'type': g['type'], 'coordinates': arredondar(g['coordinates'])}
 
 
