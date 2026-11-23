@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
+import { COVERS, MONTHS, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const orDash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
 
@@ -18,6 +17,32 @@ export function StatCards({ year, setYear, years, summary, scopeLabel }) {
       <div className="stat-card"><span>Total wildfires</span><strong>{fmtCount(summary.n)}</strong><em>{scopeLabel}</em></div>
       <div className="stat-card"><span>Total burned area</span><strong>{fmtArea(summary.area_ha)} <small>ha</small></strong><em>{scopeLabel}</em></div>
       <div className="stat-card"><span>Avg. per fire</span><strong>{fmtArea(average)} <small>ha</small></strong><em>Burned area / fire</em></div>
+    </div>
+  );
+}
+
+export function FilterBar({ filters, onChange, causes }) {
+  const set = (key) => (event) => onChange({ ...filters, [key]: event.target.value });
+  return (
+    <div className="filter-bar">
+      <label className="filter"><span>Cause</span>
+        <select value={filters.cause} onChange={set('cause')}>
+          <option value="">All causes</option>
+          {causes.map((cause) => <option key={cause} value={cause}>{cause}</option>)}
+        </select>
+      </label>
+      <label className="filter"><span>Month</span>
+        <select value={filters.month} onChange={set('month')}>
+          <option value="">All months</option>
+          {MONTHS.map((month, index) => <option key={month} value={index + 1}>{month}</option>)}
+        </select>
+      </label>
+      <label className="filter"><span>Land cover</span>
+        <select value={filters.cover} onChange={set('cover')}>
+          <option value="">All covers</option>
+          {COVERS.map((cover) => <option key={cover.key} value={cover.key}>{cover.label}</option>)}
+        </select>
+      </label>
     </div>
   );
 }
@@ -68,7 +93,7 @@ export function FireList({ fires, selectedFire, onSelect, onHover }) {
 export function FireCard({ fire, districtName, municipalityName, onClose }) {
   const month = fire.mes ? MONTHS[fire.mes - 1] : '-';
   return (
-    <div className="fire-card" role="region" aria-label="Fire details">
+    <section className="fire-card" aria-label="Fire details">
       <div className="fire-card-head">
         <div>
           <h3>{fireTitle(fire)}</h3>
@@ -77,7 +102,7 @@ export function FireCard({ fire, districtName, municipalityName, onClose }) {
         <button onClick={onClose} aria-label="Close fire details">×</button>
       </div>
       <dl>
-        <div><dt>Burned area</dt><dd>{areaOrDash(fire.area_ha)}</dd></div>
+        <div><dt>Burned area</dt><dd>{areaOrDash(fire.area_ha_total ?? fire.area_ha)}</dd></div>
         <div><dt>Start</dt><dd>{fmtDate(fire.inicio)} ({month})</dd></div>
         <div><dt>Cause</dt><dd>{orDash(fire.causa_tipo)}{fire.causa_cod ? ` (${fire.causa_cod})` : ''}</dd></div>
         <div><dt>First intervention</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
@@ -87,6 +112,6 @@ export function FireCard({ fire, districtName, municipalityName, onClose }) {
         <div><dt>Shrubland</dt><dd>{areaOrDash(fire.mato)}</dd></div>
         <div><dt>Agricultural</dt><dd>{areaOrDash(fire.agri)}</dd></div>
       </dl>
-    </div>
+    </section>
   );
 }

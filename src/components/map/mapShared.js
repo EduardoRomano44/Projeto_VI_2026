@@ -13,7 +13,26 @@ export const METRICS = {
   area: { label: 'Burned Area', pick: (stats) => stats?.area_ha ?? 0, fmt: fmtArea },
 };
 
-export const fireTitle = (row) => row.local || row.freguesia || `Fire ${row.id}`;
+export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+export const COVERS = [
+  { key: 'pov', label: 'Forest' },
+  { key: 'mato', label: 'Shrubland' },
+  { key: 'agri', label: 'Agricultural' },
+];
+
+export const NO_FILTERS = { cause: '', month: '', cover: '' };
+export const hasFilters = (filters) => Boolean(filters.cause || filters.month || filters.cover);
+
+export function applyFilters(fire, { cause, month, cover }) {
+  if (cause && (fire.causa_tipo ?? 'Desconhecida') !== cause) return null;
+  if (month && fire.mes !== Number(month)) return null;
+  if (!cover) return fire;
+  const hectares = fire[cover];
+  if (!hectares) return null; 
+  return { ...fire, area_ha: hectares, area_ha_total: fire.area_ha };
+}
+
+export const fireTitle =(row) => row.local || row.freguesia || `Fire ${row.id}`;
 
 export function fmtMinutes(minutes) {
   if (minutes === null || minutes === undefined) return '-';

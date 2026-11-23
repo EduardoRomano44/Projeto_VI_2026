@@ -3,20 +3,21 @@ import { scaleSequentialSqrt } from 'd3';
 import { getLoadedData } from '../data/loadData.js';
 import './map/map.css';
 import MapView from './map/MapView.jsx';
-import { DistrictList, FireCard, FireList, StatCards } from './map/MapPanels.jsx';
-import { METRICS, palette } from './map/mapShared.js';
+import { DistrictList, FilterBar, FireCard, FireList, StatCards } from './map/MapPanels.jsx';
+import { METRICS, NO_FILTERS, palette } from './map/mapShared.js';
 import { useMapData, useMapGeometry } from './map/useMapData.js';
 
 export default function MapExplorer({ year, setYear, years, metric, setMetric, selected, setSelected }) {
   const { meta, fires } = getLoadedData();
   const config = METRICS[metric];
 
-  const [selectedFire, setSelectedFire] = useState(null); // fire id shown in the card
-  const [pointIds, setPointIds] = useState(null); // fire ids under the last overlap click
+  const [selectedFire, setSelectedFire] = useState(null);
+  const [pointIds, setPointIds] = useState(null);
   const [hoverFire, setHoverFire] = useState(null);
   const [hoverDistrict, setHoverDistrict] = useState(null);
+  const [filters, setFilters] = useState(NO_FILTERS); 
 
-  const { names, muniNames, byDistrict, districtFires, summary, fireRows, districtRows, max, color } = useMapData({ meta, fires, year, config, selected });
+  const { names, muniNames, causes, byDistrict, districtFires, summary, fireRows, districtRows, max, color } = useMapData({ meta, fires, year, config, selected, filters });
   const { geo, muniGeo, geoError, fireStatus, fireCollection } = useMapGeometry(year, selected);
 
   const visibleIds = useMemo(() => (pointIds ? new Set(pointIds) : null), [pointIds]);
@@ -43,6 +44,10 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
   };
   const changeYear = (value) => {
     setYear(value);
+    resetFire();
+  };
+  const changeFilters = (next) => {
+    setFilters(next);
     resetFire();
   };
   
@@ -99,6 +104,7 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
         </section>
         <section className="map-right" aria-label="Map">
           <div className="map-toolbar">
+            <FilterBar filters={filters} onChange={changeFilters} causes={causes} />
             {!selected && (
               <div className="toggle-buttons">
                 {Object.entries(METRICS).map(([key, item]) => (

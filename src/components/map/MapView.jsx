@@ -138,8 +138,9 @@ export default function MapView({
     if (!fireCollection) return;
     const items = fireCollection.features
       .map((feature) => ({ id: feature.properties.id, feature, row: fireRows.get(feature.properties.id) }))
-      .sort((a, b) => (b.row?.area_ha ?? 0) - (a.row?.area_ha ?? 0));
-    const maxArea = Math.max(1, ...items.map((item) => item.row?.area_ha ?? 0));
+      .filter((item) => item.row)
+      .sort((a, b) => b.row.area_ha - a.row.area_ha);
+    const maxArea = Math.max(1, ...items.map((item) => item.row.area_ha));
     const fireColor = scaleSequentialSqrt(palette).domain([0, maxArea]);
     layer.selectAll('path').data(items, (item) => item.id).join('path')
       .classed('fire', true)

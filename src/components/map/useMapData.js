@@ -1,13 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { scaleSequentialSqrt } from 'd3';
+import { rollup, scaleSequentialSqrt } from 'd3';
 import { aggregate, filterFires } from '../../data/aggregate.js';
 import { loadDistrictGeometry, loadFireGeometry, loadMunicipalityGeometry } from '../../data/loadData.js';
-import { palette } from './mapShared.js';
+import { NO_FILTERS, applyFilters, palette } from './mapShared.js';
 
-export function useMapData({ meta, fires, year, config, selected }) {
+export function useMapData({ meta, fires, year, config, selected, filters = NO_FILTERS }) {
   const names = useMemo(() => new Map(meta.distritos.map((item) => [item.code, item.name])), [meta]);
   const muniNames = useMemo(() => new Map(meta.concelhos.map((item) => [item.code, item.name])), [meta]);
-  const yearFires = useMemo(() => filterFires(fires, { ano: year }), [fires, year]);
+  const causes = useMemo(
+    () => [...rollup(fires, (group) => group.length, (fire) => fire.causa_tipo ?? 'Desconhecida')]
+      .sort((a, b) => b[1] - a[1])
+      .map(([cause]) => cause),
+    [fires],
+  );
+  const yearFires = useMemo(
+    () => filterFires(fires, { ano: year }).map((fire) => applyFilters(fire, filters)).filter(Boolean),
+    [fires, year, filters],
+  );
   const byDistrict = useMemo(() => aggregate(yearFires, 'di'), [yearFires]);
   const districtFires = useMemo(
     () => (selected ? filterFires(yearFires, { di: selected }).sort((a, b) => b.area_ha - a.area_ha) : []),
@@ -23,7 +32,7 @@ export function useMapData({ meta, fires, year, config, selected }) {
   );
   const max = Math.max(1, ...districtRows.map((row) => row.value));
   const color = useMemo(() => scaleSequentialSqrt(palette).domain([0, max]), [max]);
-  return { names, muniNames, byDistrict, districtFires, summary, fireRows, districtRows, max, color };
+  return { names, muniNames, causes, byDistrict, districtFires, summary, fireRows, districtRows, max, color };
 }
 
 function currentFireStatus(selected, fireState, key) {
