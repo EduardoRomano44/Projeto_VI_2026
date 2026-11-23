@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { scaleSequentialSqrt } from 'd3';
 import { aggregate, filterFires } from '../data/aggregate.js';
 import { getLoadedData, loadDistrictGeometry, loadFireGeometry, loadMunicipalityGeometry } from '../data/loadData.js';
+import './map/map.css';
 import MapView from './map/MapView.jsx';
 import { DistrictList, FireCard, FireList, StatCards } from './map/MapPanels.jsx';
 import { METRICS, palette } from './map/mapShared.js';

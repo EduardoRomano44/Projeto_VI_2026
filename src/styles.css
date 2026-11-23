@@ -82,66 +82,7 @@ h1 { margin: 0; color: #304b3d; font-family: Georgia, serif; font-size: clamp(26
 .chart-tooltip .tooltip-divider { stroke: #6f7a72; stroke-width: 1; stroke-dasharray: 4 4; }
 .chart-tooltip .tooltip-total { font-size: 16px; font-weight: 700; }
 
-/* ---- Map Explorer ---- */
 .nav-link.active { border-color: #e4d7b9; background: #f6e5bb; color: #304b3d; }
-.map-dashboard { max-width: 1280px; }
-.map-grid { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 28px; align-items: start; }
-.map-left { display: grid; gap: 16px; min-width: 0; }
-.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.stat-card { display: grid; gap: 4px; align-content: start; padding: 12px 14px; border: 1px solid #dfe4dd; border-radius: 4px; background: #fbfcfa; color: #879189; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
-.stat-card strong { color: #233b32; font-family: Georgia, serif; font-size: 24px; font-weight: 400; letter-spacing: 0; text-transform: none; }
-.stat-card small { color: #6b756e; font-size: 13px; }
-.stat-card em { color: #8a948c; font-size: 11px; font-style: normal; letter-spacing: 0; text-transform: none; }
-.stat-card select { width: 100%; padding: 8px 9px; border: 1px solid #b9c6ba; border-radius: 2px; background: #fbfcfa; color: #354d40; font-size: 18px; }
-.map-list-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.map-list-head h2 { margin: 0; color: #304b3d; font-size: 13px; letter-spacing: .09em; text-transform: uppercase; }
-.map-back { height: 30px; padding: 0 10px; border: 1px solid #b9c6ba; border-radius: 2px; background: #fbfcfa; color: #4a5e50; font-size: 13px; }
-.map-back:hover { background: #e9ece9; }
-.map-note { margin: 0; color: #8a948c; font-size: 12px; }
-.rank-list { max-height: 52vh; margin: 0; padding: 0; overflow-y: auto; border-top: 1px solid #dfe4dd; list-style: none; }
-.rank-list li { border-bottom: 1px solid #edf0ec; }
-.rank-list button { position: relative; display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 9px 8px; border: 0; background: transparent; color: #354d40; font-size: 14px; text-align: left; }
-.rank-list button:hover, .rank-list button:focus-visible, .rank-list button.selected { background: #f6e5bb; }
-.rank-index { color: #9aa39c; font-size: 12px; }
-.rank-name { display: grid; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank-name small { color: #8a948c; font-size: 11px; }
-.rank-value { font-variant-numeric: tabular-nums; font-weight: 700; }
-.rank-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: #d8602f; opacity: .65; }
-.fire-list button { grid-template-columns: 1fr auto; }
-.map-right { min-width: 0; }
-.map-toolbar { display: flex; justify-content: flex-end; min-height: 32px; margin-bottom: 10px; }
-.map-stage { position: relative; width: min(100%, calc(78vh * 600 / 780)); aspect-ratio: 600 / 780; margin: 0 auto; overflow: hidden; border: 1px solid #e3e9e2; border-radius: 4px; background: #fbfcfa; }
-.map-svg { display: block; width: 100%; height: 100%; }
-.district { stroke: #fbfcfa; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; transition: opacity .4s ease, fill .4s ease; }
-.district:hover, .district.hover { stroke: #304b3d; stroke-width: 2; }
-.district.selected { fill: #f3ecdc; stroke: #8a7a60; cursor: default; }
-.district.dimmed { opacity: .12; pointer-events: none; }
-.district-label { font-size: 11px; font-weight: 700; text-anchor: middle; pointer-events: none; transition: opacity .3s ease; }
-.map-svg.zoomed .district-label { opacity: 0; }
-.muni { fill: none; stroke: #9a8c72; stroke-width: .6; vector-effect: non-scaling-stroke; pointer-events: none; }
-.muni-label { fill: #6a5d49; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: #f3ecdc; stroke-width: .2em; }
-.fire { fill-opacity: .78; stroke: #5b1a0e; stroke-width: .5; vector-effect: non-scaling-stroke; cursor: pointer; transition: opacity .2s ease; }
-.fire.hover { stroke: #000; stroke-width: 2; }
-.fire.selected { fill-opacity: .95; stroke: #000; stroke-width: 3; }
-.fire.faded { opacity: .15; pointer-events: none; }
-.map-tooltip { position: absolute; z-index: 5; display: none; max-width: 240px; padding: 8px 10px; border-radius: 4px; background: #354d40; color: #fbfcfa; font-size: 12px; line-height: 1.4; pointer-events: none; }
-.map-tooltip strong { display: block; font-size: 13px; }
-.map-legend { position: absolute; top: 12px; left: 12px; display: grid; gap: 4px; width: 150px; color: #6b756e; font-size: 11px; pointer-events: none; }
-.legend-bar { height: 10px; border: 1px solid #d4d8cf; }
-.legend-scale { display: flex; justify-content: space-between; }
-.map-legend.vertical { width: auto; }
-.map-legend.vertical .legend-body { display: flex; gap: 6px; height: 220px; }
-.map-legend.vertical .legend-bar { width: 12px; height: 100%; }
-.map-legend.vertical .legend-scale { flex-direction: column; }
-.map-status { position: absolute; top: 12px; right: 12px; margin: 0; color: #6b756e; font-size: 12px; }
-.fire-card { position: absolute; right: 12px; bottom: 12px; left: 12px; z-index: 4; max-height: 32%; padding: 12px 16px; overflow-y: auto; border: 1px solid #87988a; border-radius: 4px; background: #fffdf8; box-shadow: 0 2px 8px rgba(35, 59, 50, .18); }
-.fire-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.fire-card h3 { margin: 0; color: #233b32; font-size: 16px; }
-.fire-card-head p { margin: 2px 0 0; color: #6b756e; font-size: 12px; }
-.fire-card-head button { border: 0; background: transparent; color: #6b756e; font-size: 22px; line-height: 1; }
-.fire-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin: 10px 0 0; }
-.fire-card dt { color: #8a948c; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-.fire-card dd { margin: 0; color: #233b32; font-size: 13px; }
 
 @media (max-width: 720px) {
   .app-shell { display: block; }
@@ -161,7 +102,4 @@ h1 { margin: 0; color: #304b3d; font-family: Georgia, serif; font-size: clamp(26
   .controls label { flex: 1 1 130px; }
   .checkbox-control { margin-left: 0; }
   .chart-meta { margin-left: 20px; }
-  .map-grid { grid-template-columns: 1fr; }
-  .rank-list { max-height: 40vh; }
-  .fire-card dl { grid-template-columns: 1fr 1fr; }
 }
