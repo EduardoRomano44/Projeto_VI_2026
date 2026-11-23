@@ -95,7 +95,7 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
           </div>
           {selected
             ? <FireList fires={listFires} selectedFire={selectedFire} onSelect={(id) => setSelectedFire(id === selectedFire ? null : id)} onHover={setHoverFire} />
-            : <DistrictList rows={districtRows} metric={config} max={max} onSelect={selectDistrict} onHover={setHoverDistrict} />}
+            : <DistrictList rows={districtRows} metric={config} onSelect={selectDistrict} onHover={setHoverDistrict} />}
         </section>
         <section className="map-right" aria-label="Map">
           <div className="map-toolbar">

@@ -22,7 +22,7 @@ export function StatCards({ year, setYear, years, summary, scopeLabel }) {
   );
 }
 
-export function DistrictList({ rows, metric, max, onSelect, onHover }) {
+export function DistrictList({ rows, metric, onSelect, onHover }) {
   return (
     <ol className="rank-list" onMouseLeave={() => onHover(null)}>
       {rows.map((row, index) => (
@@ -31,7 +31,6 @@ export function DistrictList({ rows, metric, max, onSelect, onHover }) {
             <span className="rank-index">{index + 1}</span>
             <span className="rank-name">{row.name}</span>
             <span className="rank-value">{metric.fmt(row.value)}</span>
-            <span className="rank-bar" style={{ width: `${(row.value / max) * 100}%` }} />
           </button>
         </li>
       ))}
