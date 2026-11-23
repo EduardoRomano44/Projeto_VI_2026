@@ -1,16 +1,18 @@
 import { useEffect, useRef } from 'react';
 import { axisBottom, axisLeft, axisTop, max, scaleBand, scaleLinear, select } from 'd3';
 
-const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 0 });
+const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
 const series = [
   { key: 'forest', color: '#74bb42', label: 'Forest Stands' },
   { key: 'shrubland', color: '#f5aa3c', label: 'Shrubland' },
   { key: 'agricultural', color: '#a590d4', label: 'Agricultural' },
 ];
 
-export default function BarChart({ data, normalized, priority, title }) {
+export default function BarChart({ data, normalized, priority, title, onBarClick }) {
   const plotRef = useRef(null);
   const firstRender = useRef(true);
+  const onBarClickRef = useRef(onBarClick);
+  onBarClickRef.current = onBarClick;
 
   useEffect(() => {
     const plot = select(plotRef.current);
@@ -20,12 +22,11 @@ export default function BarChart({ data, normalized, priority, title }) {
     const orderedSeries = priority === 'total'
       ? series
       : [series.find((item) => item.key === priority), ...series.filter((item) => item.key !== priority)];
-    const totals = data.map((item) => orderedSeries.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0));
-    const chartData = data.map((item, index) => ({
+    const chartData = data.map((item) => ({
       ...item,
-      values: orderedSeries.map((itemSeries) => normalized ? (item[itemSeries.key] / totals[index]) * 100 : item[itemSeries.key]),
+      values: orderedSeries.map((itemSeries) => normalized ? (item.area ? (item[itemSeries.key] / item.area) * 100 : 0) : item[itemSeries.key]),
     }));
-    const x = scaleLinear().domain([0, normalized ? 100 : max(chartData, (item) => item.values.reduce((sum, value) => sum + value, 0)) || 1]).nice().range([0, width]);
+    const x = scaleLinear().domain([0, max(chartData, (item) => item.values.reduce((sum, value) => sum + value, 0)) || 1]).nice().range([0, width]);
     const y = scaleBand().domain(chartData.map((item) => item.label)).range([0, height]).padding(0.32);
 
     const grid = plot.select('.grid').empty() ? plot.append('g').attr('class', 'grid') : plot.select('.grid');
@@ -33,8 +34,8 @@ export default function BarChart({ data, normalized, priority, title }) {
     const topAxis = plot.select('.x-axis-top').empty() ? plot.append('g').attr('class', 'axis x-axis-top') : plot.select('.x-axis-top');
     const yAxis = plot.select('.y-axis').empty() ? plot.append('g').attr('class', 'axis y-axis') : plot.select('.y-axis');
     grid.attr('transform', `translate(0,${height})`).transition(transition).call(axisBottom(x).ticks(5).tickSize(-height).tickFormat(''));
-    xAxis.attr('transform', `translate(0,${height})`).transition(transition).call(axisBottom(x).ticks(5).tickSize(0).tickPadding(12).tickFormat((value) => normalized ? `${value}%` : formatNumber.format(value)));
-    topAxis.transition(transition).call(axisTop(x).ticks(5).tickSize(0).tickPadding(12).tickFormat((value) => normalized ? `${value}%` : formatNumber.format(value)));
+    xAxis.attr('transform', `translate(0,${height})`).transition(transition).call(axisBottom(x).ticks(5).tickSize(0).tickPadding(12).tickFormat((value) => normalized ? `${formatNumber.format(value)}%` : formatNumber.format(value)));
+    topAxis.transition(transition).call(axisTop(x).ticks(5).tickSize(0).tickPadding(12).tickFormat((value) => normalized ? `${formatNumber.format(value)}%` : formatNumber.format(value)));
     yAxis.transition(transition).call(axisLeft(y).tickSize(0).tickPadding(12));
 
     const barLayer = plot.select('.bar-layer').empty() ? plot.append('g').attr('class', 'bar-layer') : plot.select('.bar-layer');
@@ -70,9 +71,10 @@ export default function BarChart({ data, normalized, priority, title }) {
         row.append('rect').attr('width', 15).attr('height', 15).attr('fill', entry.color);
         row.append('text').attr('class', 'tooltip-label').attr('x', 26).attr('y', 13).text(entry.label);
         row.append('text').attr('class', 'tooltip-value').attr('x', 264).attr('y', 13).attr('text-anchor', 'end')
-          .text(`${formatNumber.format(entry.value)} ha (${((entry.value / total) * 100).toFixed(1)}%)`);
+          .text(`${formatNumber.format(entry.value)} ha (${(total ? (entry.value / total) * 100 : 0).toFixed(1)}%)`);
       });
-      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ha`);
+      const share = normalized && item.area ?` (${formatNumber.format((total / item.area) * 100)}% of area)` : '';
+      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ha${share}`);
     };
     const hideTooltip = () => {
       plot.selectAll('.bar-row').classed('hovered', false);
@@ -91,6 +93,12 @@ export default function BarChart({ data, normalized, priority, title }) {
       .attr('height', y.bandwidth())
       .on('mouseenter', (event, segment) => showTooltip(event, segment.item))
       .on('mouseleave', hideTooltip)
+      .on('click', (event, segment) => {
+        if (!onBarClickRef.current) return;
+        hideTooltip();
+        onBarClickRef.current(segment.item);
+      })
+      .style('cursor', onBarClick ? 'pointer' : null)
       .transition(transition)
       .attr('x', (segment) => x(segment.start))
       .attr('width', (segment) => x(segment.end) - x(segment.start));
