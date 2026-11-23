@@ -91,7 +91,6 @@ export function FireList({ fires, selectedFire, onSelect, onHover }) {
 }
 
 export function FireCard({ fire, districtName, municipalityName, onClose }) {
-  const month = fire.mes ? MONTHS[fire.mes - 1] : '-';
   return (
     <section className="fire-card" aria-label="Fire details">
       <div className="fire-card-head">
@@ -103,7 +102,7 @@ export function FireCard({ fire, districtName, municipalityName, onClose }) {
       </div>
       <dl>
         <div><dt>Burned area</dt><dd>{areaOrDash(fire.area_ha_total ?? fire.area_ha)}</dd></div>
-        <div><dt>Start</dt><dd>{fmtDate(fire.inicio)} ({month})</dd></div>
+        <div><dt>Start</dt><dd>{fmtDate(fire.inicio)}</dd></div>
         <div><dt>Cause</dt><dd>{orDash(fire.causa_tipo)}{fire.causa_cod ? ` (${fire.causa_cod})` : ''}</dd></div>
         <div><dt>First intervention</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
         <div><dt>Duration</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
