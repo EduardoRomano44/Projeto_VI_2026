@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { geoMercator, geoPath, scaleSequentialSqrt, select, zoom, zoomIdentity, zoomTransform } from 'd3';
-import { HEIGHT, WIDTH, fireTitle, fmtArea, fmtCount, palette } from './mapShared.js';
+import { useI18n } from '../../i18n.jsx';
+import { HEIGHT, WIDTH, causeLabel, fireTitle, fmtArea, fmtCount, palette } from './mapShared.js';
 
 const MAX_ZOOM = 12;
 const MAX_USER_ZOOM = 30;
@@ -27,6 +28,7 @@ export default function MapView({
   geo, muniGeo, muniNames, fireCollection, fireRows, byDistrict, metric, color, max, names,
   selected, selectedFire, hoverFire, hoverDistrict, visibleIds, handlers, children,
 }) {
+  const { t } = useI18n();
   const stageRef = useRef(null);
   const svgRef = useRef(null);
   const tipRef = useRef(null);
@@ -82,8 +84,8 @@ export default function MapView({
         if (handlersRef.current.selected) return; // zoomed into a district: only fire tooltips
         const stats = byDistrict.get(codeOf(feature));
         showTip(event, names.get(codeOf(feature)) ?? codeOf(feature), [
-          `Fires: ${fmtCount(stats?.n ?? 0)}`,
-          `Burned area: ${fmtArea(stats?.area_ha ?? 0)} ha`,
+          t('map.tipFires', { n: fmtCount(stats?.n ?? 0) }),
+          t('map.tipArea', { v: fmtArea(stats?.area_ha ?? 0) }),
         ]);
       })
       .on('mouseleave', hideTip)
@@ -98,7 +100,7 @@ export default function MapView({
       .attr('transform', (feature) => `translate(${path.centroid(feature)})`)
       .attr('fill', (feature) => (valueOf(feature) / max > 0.55 ? '#fff' : '#2b2118'))
       .text((feature) => config.fmt(valueOf(feature)));
-  }, [geo, path, color, byDistrict, config, max, names]);
+  }, [geo, path, color, byDistrict, config, max, names, t]);
 
   useEffect(() => {
     if (!geo) return undefined;
@@ -188,13 +190,13 @@ export default function MapView({
       .on('mouseenter', (_, item) => handlersRef.current.onHoverFire(item.id))
       .on('mousemove', (event, item) => {
         if (!item.row) return;
-        showTip(event, fireTitle(item.row), [
-          `Burned area: ${fmtArea(item.row.area_ha)} ha`,
-          `Cause: ${item.row.causa_tipo ?? 'Unknown'}`,
+        showTip(event, fireTitle(item.row, t), [
+          t('map.tipArea', { v: fmtArea(item.row.area_ha) }),
+          t('map.tipCause', { v: item.row.causa_tipo ? causeLabel(item.row.causa_tipo, t) : t('series.unknown') }),
         ]);
       })
       .on('mouseleave', () => { hideTip(); handlersRef.current.onHoverFire(null); });
-  }, [geo, path, fireCollection, fireRows]);
+  }, [geo, path, fireCollection, fireRows, t]);
 
   useEffect(() => {
     const svg = select(svgRef.current);
@@ -225,15 +227,15 @@ export default function MapView({
         className={`map-svg ${selected ? 'zoomed' : ''}`}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label="Map of wildfires by district"
+        aria-label={t('map.aria')}
         onClick={handleSvgClick}
       />
       <div className="map-tooltip" ref={tipRef} />
       {selected && (
         <div className="map-zoom">
-          <button onClick={() => zoomBy(1.8)} aria-label="Zoom in">+</button>
-          <button onClick={() => zoomBy(1 / 1.8)} aria-label="Zoom out">−</button>
-          <button onClick={resetZoom} aria-label="Reset zoom">⤢</button>
+          <button onClick={() => zoomBy(1.8)} aria-label={t('map.zoomIn')}>+</button>
+          <button onClick={() => zoomBy(1 / 1.8)} aria-label={t('map.zoomOut')}>−</button>
+          <button onClick={resetZoom} aria-label={t('map.zoomReset')}>⤢</button>
         </div>
       )}
       {children}

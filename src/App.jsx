@@ -2,11 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import githubLogo from './assets/github-logo.png';
 import MapExplorer from './components/MapExplorer.jsx';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
+import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import { causes, coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
 import { loadData } from './data/loadData.js';
+import { useI18n } from './i18n.jsx';
 
 export default function App() {
+  const { t } = useI18n();
   const [chartType, setChartType] = useState('burned-area');
   const [rankingsOpen, setRankingsOpen] = useState(true);
   const [groupBy, setGroupBy] = useState('district');
@@ -32,7 +35,10 @@ export default function App() {
     return () => { active = false; };
   }, []);
 
-  const activeSeries = chartType === 'burned-area' ? coverages : causes;
+  const activeSeries = useMemo(
+    () => (chartType === 'burned-area' ? coverages : causes).map((item) => ({ ...item, label: t(`series.${item.key}`) })),
+    [chartType, t],
+  );
 
   const rows = useMemo(() => {
     if (status !== 'ready') return [];
@@ -66,13 +72,13 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="topbar-brand" href="#inicio"><img src="/logo.png" alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
-        <div className="topbar-links"><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
+        <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
         <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={activeSeries} />
         <div className="main-content" id="inicio">
-          {status === 'loading' && <p>Loading data…</p>}
-          {status === 'error' && <p>Could not load data.</p>}
+          {status === 'loading' && <p>{t('app.loading')}</p>}
+          {status === 'error' && <p>{t('app.error')}</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} />}
         </div>

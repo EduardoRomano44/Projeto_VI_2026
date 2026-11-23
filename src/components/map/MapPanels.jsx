@@ -1,46 +1,49 @@
 import { useEffect, useRef } from 'react';
-import { COVERS, MONTHS, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
+import { useI18n } from '../../i18n.jsx';
+import { COVERS, causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
 
 const orDash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
 
 export function StatCards({ year, setYear, years, summary, scopeLabel }) {
+  const { t } = useI18n();
   const average = summary.n ? summary.area_ha / summary.n : 0;
   return (
     <div className="stat-grid">
       <label className="stat-card year-card">
-        <span>Year</span>
+        <span>{t('stat.year')}</span>
         <select value={year} onChange={(event) => setYear(Number(event.target.value))}>
           {years.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
       </label>
-      <div className="stat-card"><span>Total wildfires</span><strong>{fmtCount(summary.n)}</strong><em>{scopeLabel}</em></div>
-      <div className="stat-card"><span>Total burned area</span><strong>{fmtArea(summary.area_ha)} <small>ha</small></strong><em>{scopeLabel}</em></div>
-      <div className="stat-card"><span>Avg. per fire</span><strong>{fmtArea(average)} <small>ha</small></strong><em>Burned area / fire</em></div>
+      <div className="stat-card"><span>{t('stat.totalFires')}</span><strong>{fmtCount(summary.n)}</strong><em>{scopeLabel}</em></div>
+      <div className="stat-card"><span>{t('stat.totalArea')}</span><strong>{fmtArea(summary.area_ha)} <small>ha</small></strong><em>{scopeLabel}</em></div>
+      <div className="stat-card"><span>{t('stat.avg')}</span><strong>{fmtArea(average)} <small>ha</small></strong><em>{t('stat.avgNote')}</em></div>
     </div>
   );
 }
 
 export function FilterBar({ filters, onChange, causes }) {
+  const { t } = useI18n();
   const set = (key) => (event) => onChange({ ...filters, [key]: event.target.value });
   return (
     <div className="filter-bar">
-      <label className="filter"><span>Cause</span>
+      <label className="filter"><span>{t('filter.cause')}</span>
         <select value={filters.cause} onChange={set('cause')}>
-          <option value="">All causes</option>
-          {causes.map((cause) => <option key={cause} value={cause}>{cause}</option>)}
+          <option value="">{t('filter.allCauses')}</option>
+          {causes.map((cause) => <option key={cause} value={cause}>{causeLabel(cause, t)}</option>)}
         </select>
       </label>
-      <label className="filter"><span>Month</span>
+      <label className="filter"><span>{t('filter.month')}</span>
         <select value={filters.month} onChange={set('month')}>
-          <option value="">All months</option>
-          {MONTHS.map((month, index) => <option key={month} value={index + 1}>{month}</option>)}
+          <option value="">{t('filter.allMonths')}</option>
+          {t('months').map((month, index) => <option key={month} value={index + 1}>{month}</option>)}
         </select>
       </label>
-      <label className="filter"><span>Land cover</span>
+      <label className="filter"><span>{t('filter.cover')}</span>
         <select value={filters.cover} onChange={set('cover')}>
-          <option value="">All covers</option>
-          {COVERS.map((cover) => <option key={cover.key} value={cover.key}>{cover.label}</option>)}
+          <option value="">{t('filter.allCovers')}</option>
+          {COVERS.map((cover) => <option key={cover.key} value={cover.key}>{t(cover.labelKey)}</option>)}
         </select>
       </label>
     </div>
@@ -64,11 +67,12 @@ export function DistrictList({ rows, metric, onSelect, onHover }) {
 }
 
 export function FireList({ fires, selectedFire, onSelect, onHover }) {
+  const { t } = useI18n();
   const selectedRef = useRef(null);
   useEffect(() => {
     selectedRef.current?.scrollIntoView({ block: 'nearest' });
   }, [selectedFire]);
-  if (!fires.length) return <p className="map-note">No fires to show.</p>;
+  if (!fires.length) return <p className="map-note">{t('fire.none')}</p>;
   return (
     <ol className="rank-list fire-list" onMouseLeave={() => onHover(null)}>
       {fires.map((fire) => (
@@ -81,7 +85,7 @@ export function FireList({ fires, selectedFire, onSelect, onHover }) {
             onFocus={() => onHover(fire.id)}
             onBlur={() => onHover(null)}
           >
-            <span className="rank-name">{fireTitle(fire)}<small>{fire.causa_tipo ?? 'Unknown cause'}</small></span>
+            <span className="rank-name">{fireTitle(fire, t)}<small>{fire.causa_tipo ? causeLabel(fire.causa_tipo, t) : t('fire.unknownCause')}</small></span>
             <span className="rank-value">{fmtArea(fire.area_ha)} ha</span>
           </button>
         </li>
@@ -91,25 +95,26 @@ export function FireList({ fires, selectedFire, onSelect, onHover }) {
 }
 
 export function FireCard({ fire, districtName, municipalityName, onClose }) {
+  const { t, locale } = useI18n();
   return (
-    <section className="fire-card" aria-label="Fire details">
+    <section className="fire-card" aria-label={t('fire.details')}>
       <div className="fire-card-head">
         <div>
-          <h3>{fireTitle(fire)}</h3>
-          <p>{[fire.freguesia, municipalityName, districtName].filter(Boolean).join(' · ')}{fire.loc_inferida ? ' (location inferred)' : ''}</p>
+          <h3>{fireTitle(fire, t)}</h3>
+          <p>{[fire.freguesia, municipalityName, districtName].filter(Boolean).join(' · ')}{fire.loc_inferida ? t('fire.inferred') : ''}</p>
         </div>
-        <button onClick={onClose} aria-label="Close fire details">×</button>
+        <button onClick={onClose} aria-label={t('fire.close')}>×</button>
       </div>
       <dl>
-        <div><dt>Burned area</dt><dd>{areaOrDash(fire.area_ha_total ?? fire.area_ha)}</dd></div>
-        <div><dt>Start</dt><dd>{fmtDate(fire.inicio)}</dd></div>
-        <div><dt>Cause</dt><dd>{orDash(fire.causa_tipo)}{fire.causa_cod ? ` (${fire.causa_cod})` : ''}</dd></div>
-        <div><dt>First intervention</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
-        <div><dt>Duration</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
-        <div><dt>SGIF id</dt><dd>{orDash(fire.sgif)}</dd></div>
-        <div><dt>Forest</dt><dd>{areaOrDash(fire.pov)}</dd></div>
-        <div><dt>Shrubland</dt><dd>{areaOrDash(fire.mato)}</dd></div>
-        <div><dt>Agricultural</dt><dd>{areaOrDash(fire.agri)}</dd></div>
+        <div><dt>{t('fire.area')}</dt><dd>{areaOrDash(fire.area_ha_total ?? fire.area_ha)}</dd></div>
+        <div><dt>{t('fire.start')}</dt><dd>{fmtDate(fire.inicio, locale)}</dd></div>
+        <div><dt>{t('fire.cause')}</dt><dd>{fire.causa_tipo ? causeLabel(fire.causa_tipo, t) : '-'}{fire.causa_cod ? ` (${fire.causa_cod})` : ''}</dd></div>
+        <div><dt>{t('fire.firstIntervention')}</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
+        <div><dt>{t('fire.duration')}</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
+        <div><dt>{t('fire.sgif')}</dt><dd>{orDash(fire.sgif)}</dd></div>
+        <div><dt>{t('series.forest')}</dt><dd>{areaOrDash(fire.pov)}</dd></div>
+        <div><dt>{t('series.shrubland')}</dt><dd>{areaOrDash(fire.mato)}</dd></div>
+        <div><dt>{t('series.agricultural')}</dt><dd>{areaOrDash(fire.agri)}</dd></div>
       </dl>
     </section>
   );

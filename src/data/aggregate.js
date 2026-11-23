@@ -2,9 +2,9 @@ import { median, rollup, sum } from 'd3';
 import { getLoadedData } from './loadData.js';
 
 export const coverages = [
-  { key: 'agricultural', label: 'Agricultural', color: '#a590d4' },
   { key: 'forest', label: 'Forest Stands', color: '#74bb42' },
   { key: 'shrubland', label: 'Shrubland', color: '#f5aa3c' },
+  { key: 'agricultural', label: 'Agricultural', color: '#a590d4' },
 ];
 
 export const causes = [

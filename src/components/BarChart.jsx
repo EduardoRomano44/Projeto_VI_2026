@@ -2,13 +2,7 @@ import { useEffect, useRef } from 'react';
 import { axisBottom, axisLeft, axisTop, max, scaleBand, scaleLinear, select } from 'd3';
 
 const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
-const landCoverSeries = [
-  { key: 'forest', color: '#74bb42', label: 'Forest Stands' },
-  { key: 'shrubland', color: '#f5aa3c', label: 'Shrubland' },
-  { key: 'agricultural', color: '#a590d4', label: 'Agricultural' },
-];
-
-export default function BarChart({ data, normalized, priority, title, onBarClick, series = landCoverSeries, unit = 'ha', onlyPriority = false }) {
+export default function BarChart({ data, normalized, priority, title, onBarClick, series, unit = 'ha', onlyPriority = false, totalLabel = 'TOTAL' }) {
   const plotRef = useRef(null);
   const firstRender = useRef(true);
   const onBarClickRef = useRef(onBarClick);
@@ -78,7 +72,7 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
         row.append('text').attr('class', 'tooltip-value').attr('x', 264).attr('y', 13).attr('text-anchor', 'end')
           .text(`${formatNumber.format(value)} ${unit} (${(total ? (value / total) * 100 : 0).toFixed(1)}%)`);
       });
-      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ${unit}`);
+      tooltip.select('.tooltip-total').text(`${totalLabel}   ${formatNumber.format(total)} ${unit}`);
     };
     const hideTooltip = () => {
       plot.selectAll('.bar-row').classed('hovered', false);
@@ -109,7 +103,7 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
 
     firstRender.current = false;
     return () => { plot.selectAll('*').interrupt(); };
-  }, [data, normalized, priority, series, unit, onlyPriority]);
+  }, [data, normalized, priority, series, unit, onlyPriority, totalLabel]);
 
   return (
     <svg className="bar-chart" viewBox={`0 0 900 ${Math.max(420, data.length * 34 + 55)}`} role="img" aria-label={title}>
