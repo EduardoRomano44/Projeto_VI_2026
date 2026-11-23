@@ -15,6 +15,7 @@ export default function App() {
   const [priority, setPriority] = useState('total');
   const [sortDescending, setSortDescending] = useState(true);
   const [normalized, setNormalized] = useState(false);
+  const [onlyPriority, setOnlyPriority] = useState(false);
   const [status, setStatus] = useState('loading');
   const [view, setView] = useState('map');
   const [mapMetric, setMapMetric] = useState('count');
@@ -73,7 +74,7 @@ export default function App() {
           {status === 'loading' && <p>Loading data…</p>}
           {status === 'error' && <p>Could not load data.</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
-          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />}
+          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} />}
         </div>
       </div>
     </div>

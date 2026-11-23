@@ -8,7 +8,7 @@ const landCoverSeries = [
   { key: 'agricultural', color: '#a590d4', label: 'Agricultural' },
 ];
 
-export default function BarChart({ data, normalized, priority, title, onBarClick, series = landCoverSeries, unit = 'ha' }) {
+export default function BarChart({ data, normalized, priority, title, onBarClick, series = landCoverSeries, unit = 'ha', onlyPriority = false }) {
   const plotRef = useRef(null);
   const firstRender = useRef(true);
   const onBarClickRef = useRef(onBarClick);
@@ -21,7 +21,7 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
     const transition = plot.transition().duration(firstRender.current ? 0 : 650);
     const orderedSeries = priority === 'total'
       ? series
-      : [series.find((item) => item.key === priority), ...series.filter((item) => item.key !== priority)];
+      : [series.find((item) => item.key === priority), ...(onlyPriority ? [] : series.filter((item) => item.key !== priority))];
     const chartData = data.map((item) => {
       const total = series.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0);
       return {
@@ -109,7 +109,7 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
 
     firstRender.current = false;
     return () => { plot.selectAll('*').interrupt(); };
-  }, [data, normalized, priority, series, unit]);
+  }, [data, normalized, priority, series, unit, onlyPriority]);
 
   return (
     <svg className="bar-chart" viewBox={`0 0 900 ${Math.max(420, data.length * 34 + 55)}`} role="img" aria-label={title}>
