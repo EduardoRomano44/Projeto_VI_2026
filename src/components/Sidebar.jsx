@@ -8,7 +8,7 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
     <aside className="sidebar">
       <nav className="sidebar-navigation" aria-label="Navegação principal">
         <a className={`nav-link ${view === 'map' ? 'active' : ''}`} href="#map" onClick={() => setView('map')}><img className="nav-icon" src={mapIcon} alt="" /> Map Explorer</a>
-        <div className={`chart-picker ${rankingsOpen ? 'open' : ''}`} id="rankings">
+        <div className={`chart-picker ${rankingsOpen ? 'open' : ''} ${view === 'rankings' ? 'active' : ''}`} id="rankings">
           <button className="rankings-toggle" onClick={() => setRankingsOpen((isOpen) => !isOpen)} aria-expanded={rankingsOpen}>
             <span className="nav-item-label"><img className="nav-icon" src={rankingsIcon} alt="" /> Rankings</span>
             <span className="chevron" aria-hidden="true">⌄</span>

@@ -25,7 +25,7 @@ nav a { display: flex; align-items: center; gap: 12px; min-height: 34px; padding
 .nav-item-label { display: flex; align-items: center; gap: 12px; }
 .chart-picker { display: grid; gap: 0; border: 1px solid transparent; color: #6b756e; font-size: 16px; }
 .rankings-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 34px; padding: 5px 13px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; }
-.chart-picker.open .rankings-toggle { border-color: #e4d7b9; background: #f6e5bb; color: #304b3d; }
+.chart-picker.active .rankings-toggle { border-color: #e4d7b9; background: #f6e5bb; color: #304b3d; }
 .chevron { font-size: 20px; }
 .ranking-options { display: grid; max-height: 0; margin-left: 28px; overflow: hidden; transition: max-height .25s ease; }
 .chart-picker.open .ranking-options { max-height: 70px; }
