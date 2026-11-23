@@ -22,7 +22,7 @@
 .map-left { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
 .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat-card { display: grid; gap: 2px; align-content: start; padding: 10px 14px; border: 0; border-radius: 14px; background: var(--card-bg); box-shadow: var(--card-shadow); color: #879189; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
-.stat-card strong { color: #233b32; font-family: Georgia, serif; font-size: 22px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+.stat-card strong { color: #233b32; font-family: inherit; font-size: 22px; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; letter-spacing: 0; text-transform: none; }
 .stat-card small { color: #6b756e; font-size: 12px; }
 .stat-card em { color: #8a948c; font-size: 11px; font-style: normal; letter-spacing: 0; text-transform: none; }
 .stat-card select { width: 100%; padding: 6px 8px; border: 1px solid #e1e6df; border-radius: 8px; background: #fbfcfa; color: #354d40; font-size: 16px; }
