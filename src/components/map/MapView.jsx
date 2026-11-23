@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { geoMercator, geoPath, scaleSequentialSqrt, select } from 'd3';
+import { geoMercator, geoPath, scaleSequentialSqrt, select, zoom, zoomIdentity, zoomTransform } from 'd3';
 import { HEIGHT, WIDTH, fireTitle, fmtArea, fmtCount, palette } from './mapShared.js';
 
 const MAX_ZOOM = 12;
+const MAX_USER_ZOOM = 30;
 const DISTRICT_HEIGHT_FRACTION = 0.58;
 const DISTRICT_WIDTH_FRACTION = 0.9;
 const SLIDE_UP = HEIGHT * 0.17;
@@ -30,6 +31,8 @@ export default function MapView({
   const svgRef = useRef(null);
   const tipRef = useRef(null);
   const handlersRef = useRef(handlers);
+  const zoomRef = useRef(null); 
+  const slidRef = useRef(false);
   const config = metric;
 
   useEffect(() => { handlersRef.current = handlers; });
@@ -76,6 +79,7 @@ export default function MapView({
       .attr('fill', (feature) => color(valueOf(feature)))
       .on('mouseenter', (event) => select(event.currentTarget).raise())
       .on('mousemove', (event, feature) => {
+        if (handlersRef.current.selected) return; // zoomed into a district: only fire tooltips
         const stats = byDistrict.get(codeOf(feature));
         showTip(event, names.get(codeOf(feature)) ?? codeOf(feature), [
           `Fires: ${fmtCount(stats?.n ?? 0)}`,
@@ -96,23 +100,58 @@ export default function MapView({
       .text((feature) => config.fmt(valueOf(feature)));
   }, [geo, path, color, byDistrict, config, max, names]);
 
-  const slide = selectedFire !== null;
   useEffect(() => {
-    if (!geo || !path) return;
-    const viewport = select(svgRef.current).select('g.viewport');
-    let transform = 'translate(0,0) scale(1)';
+    if (!geo) return undefined;
+    const svg = select(svgRef.current);
+    const viewport = svg.select('g.viewport');
+    const behavior = zoom()
+      .filter((event) => Boolean(handlersRef.current.selected) && event.type !== 'dblclick' && !event.button)
+      .on('zoom', (event) => {
+        viewport.attr('transform', event.transform.toString());
+        viewport.selectAll('.muni-label').attr('font-size', 11 / event.transform.k);
+      });
+    zoomRef.current = behavior;
+    svg.call(behavior);
+    return () => { svg.on('.zoom', null); };
+  }, [geo]);
+
+  const fitTarget = (withSlide) => {
+    const feature = geo.features.find((item) => codeOf(item) === selected);
+    const { k, tx, ty } = fitTransform(path, feature, withSlide);
+    return zoomIdentity.translate(tx, ty).scale(k);
+  };
+
+  useEffect(() => {
+    if (!geo || !path || !zoomRef.current) return;
+    const svg = select(svgRef.current);
+    const behavior = zoomRef.current;
+    let target = zoomIdentity;
     if (selected) {
-      const feature = geo.features.find((item) => codeOf(item) === selected);
-      if (feature) {
-        const { k, tx, ty } = fitTransform(path, feature, slide);
-        transform = `translate(${tx},${ty}) scale(${k})`;
-      }
+      target = fitTarget(false);
+      behavior
+        .scaleExtent([target.k, target.k * MAX_USER_ZOOM])
+        .translateExtent([[-WIDTH, -HEIGHT], [2 * WIDTH, 2 * HEIGHT]]);
+    } else {
+      behavior.scaleExtent([1, 1]).translateExtent([[-Infinity, -Infinity], [Infinity, Infinity]]);
     }
-    viewport.transition().duration(650).attr('transform', transform);
-    viewport.select('.districts').selectAll('path')
+    slidRef.current = false;
+    svg.transition().duration(650).call(behavior.transform, target);
+    svg.selectAll('path.district')
       .classed('selected', (feature) => codeOf(feature) === selected)
       .classed('dimmed', (feature) => selected !== null && codeOf(feature) !== selected);
-  }, [geo, path, selected, slide]);
+  }, [geo, path, selected]);
+
+  const slide = selectedFire !== null;
+  useEffect(() => {
+    if (!zoomRef.current || !selected || slidRef.current === slide) return;
+    slidRef.current = slide;
+    const svg = select(svgRef.current);
+    const { k } = zoomTransform(svg.node());
+    zoomRef.current.translateBy(svg.transition().duration(500), 0, (slide ? -SLIDE_UP : SLIDE_UP) / k);
+  }, [slide, selected]);
+
+  const zoomBy = (factor) => select(svgRef.current).transition().duration(250).call(zoomRef.current.scaleBy, factor);
+  const resetZoom = () => select(svgRef.current).transition().duration(500).call(zoomRef.current.transform, fitTarget(slide));
 
   useEffect(() => {
     if (!geo || !path) return;
@@ -190,6 +229,13 @@ export default function MapView({
         onClick={handleSvgClick}
       />
       <div className="map-tooltip" ref={tipRef} />
+      {selected && (
+        <div className="map-zoom">
+          <button onClick={() => zoomBy(1.8)} aria-label="Zoom in">+</button>
+          <button onClick={() => zoomBy(1 / 1.8)} aria-label="Zoom out">−</button>
+          <button onClick={resetZoom} aria-label="Reset zoom">⤢</button>
+        </div>
+      )}
       {children}
     </div>
   );

@@ -21,14 +21,16 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
         <a className="nav-link" href="#changes"><img className="nav-icon" src={changesIcon} alt="" /> Ranking Changes</a>
         <a className="nav-link" href="#analysis"><img className="nav-icon" src={interventionIcon} alt="" /> Intervention Analysis</a>
       </nav>
-      <div className="sidebar-legend">
-        {legend.map((item) => (
-          <div className="legend-item" key={item.key}>
-            <span className="legend-swatch" style={{ backgroundColor: item.color }} />
-            {item.label}
-          </div>
-        ))}
-      </div>
+      {view === 'rankings' && (
+        <div className="sidebar-legend">
+          {legend.map((item) => (
+            <div className="legend-item" key={item.key}>
+              <span className="legend-swatch" style={{ backgroundColor: item.color }} />
+              {item.label}
+            </div>
+          ))}
+        </div>
+      )}
       <p className="sidebar-credit">DATA BY ICNF</p>
     </aside>
   );
