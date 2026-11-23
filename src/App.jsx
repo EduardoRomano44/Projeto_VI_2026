@@ -32,19 +32,19 @@ export default function App() {
   }, []);
 
   const activeSeries = chartType === 'burned-area' ? coverages : causes;
-  const isNormalized = normalized && chartType === 'burned-area';
 
   const rows = useMemo(() => {
     if (status !== 'ready') return [];
     const source = getRankingRows(groupBy, year, district);
     const getPriorityValue = (item) => {
-      const value = priority === 'total' ? activeSeries.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0) : item[priority];
-      if (!isNormalized) return value;
-      return item.area ? value / item.area : 0;
+      const total = activeSeries.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0);
+      if (priority === 'total') return total;
+      if (!normalized) return item[priority];
+      return total ? item[priority] / total : 0;
     };
     const sorted = [...source].sort((a, b) => getPriorityValue(b) - getPriorityValue(a));
     return sortDescending ? sorted : sorted.reverse();
-  }, [activeSeries, district, groupBy, isNormalized, priority, sortDescending, status, year]);
+  }, [activeSeries, district, groupBy, normalized, priority, sortDescending, status, year]);
 
   const changeChartType = (type) => {
     setChartType(type);
@@ -73,7 +73,7 @@ export default function App() {
           {status === 'loading' && <p>Loading data…</p>}
           {status === 'error' && <p>Could not load data.</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
-          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={isNormalized} setNormalized={setNormalized} />}
+          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />}
         </div>
       </div>
     </div>

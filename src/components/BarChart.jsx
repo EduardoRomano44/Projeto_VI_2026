@@ -22,10 +22,13 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
     const orderedSeries = priority === 'total'
       ? series
       : [series.find((item) => item.key === priority), ...series.filter((item) => item.key !== priority)];
-    const chartData = data.map((item) => ({
-      ...item,
-      values: orderedSeries.map((itemSeries) => normalized ? (item.area ? (item[itemSeries.key] / item.area) * 100 : 0) : item[itemSeries.key]),
-    }));
+    const chartData = data.map((item) => {
+      const total = series.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0);
+      return {
+        ...item,
+        values: orderedSeries.map((itemSeries) => normalized ? (total ? (item[itemSeries.key] / total) * 100 : 0) : item[itemSeries.key]),
+      };
+    });
     const x = scaleLinear().domain([0, max(chartData, (item) => item.values.reduce((sum, value) => sum + value, 0)) || 1]).nice().range([0, width]);
     const y = scaleBand().domain(chartData.map((item) => item.label)).range([0, height]).padding(0.32);
 
@@ -75,8 +78,7 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
         row.append('text').attr('class', 'tooltip-value').attr('x', 264).attr('y', 13).attr('text-anchor', 'end')
           .text(`${formatNumber.format(value)} ${unit} (${(total ? (value / total) * 100 : 0).toFixed(1)}%)`);
       });
-      const share = normalized && item.area ?` (${formatNumber.format((total / item.area) * 100)}% of area)` : '';
-      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ${unit}${share}`);
+      tooltip.select('.tooltip-total').text(`TOTAL   ${formatNumber.format(total)} ${unit}`);
     };
     const hideTooltip = () => {
       plot.selectAll('.bar-row').classed('hovered', false);
