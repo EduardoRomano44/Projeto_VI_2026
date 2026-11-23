@@ -1,53 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import { scaleSequentialSqrt } from 'd3';
-import { aggregate, filterFires } from '../data/aggregate.js';
-import { getLoadedData, loadDistrictGeometry, loadFireGeometry, loadMunicipalityGeometry } from '../data/loadData.js';
+import { getLoadedData } from '../data/loadData.js';
 import './map/map.css';
 import MapView from './map/MapView.jsx';
 import { DistrictList, FireCard, FireList, StatCards } from './map/MapPanels.jsx';
 import { METRICS, palette } from './map/mapShared.js';
+import { useMapData, useMapGeometry } from './map/useMapData.js';
 
 export default function MapExplorer({ year, setYear, years, metric, setMetric, selected, setSelected }) {
   const { meta, fires } = getLoadedData();
   const config = METRICS[metric];
 
-  const [geo, setGeo] = useState(null);
-  const [muniGeo, setMuniGeo] = useState(null);
-  const [geoError, setGeoError] = useState(false);
-  const [fireState, setFireState] = useState({ key: null, data: null, status: 'idle' });
   const [selectedFire, setSelectedFire] = useState(null); // fire id shown in the card
   const [pointIds, setPointIds] = useState(null); // fire ids under the last overlap click
   const [hoverFire, setHoverFire] = useState(null);
   const [hoverDistrict, setHoverDistrict] = useState(null);
 
-  // ---- derived data ----
-  const names = useMemo(() => new Map(meta.distritos.map((item) => [item.code, item.name])), [meta]);
-  const muniNames = useMemo(() => new Map(meta.concelhos.map((item) => [item.code, item.name])), [meta]);
-  const yearFires = useMemo(() => filterFires(fires, { ano: year }), [fires, year]);
-  const byDistrict = useMemo(() => aggregate(yearFires, 'di'), [yearFires]);
-  const districtFires = useMemo(
-    () => (selected ? filterFires(yearFires, { di: selected }).sort((a, b) => b.area_ha - a.area_ha) : []),
-    [yearFires, selected],
-  );
-  const summary = useMemo(() => aggregate(selected ? districtFires : yearFires), [yearFires, districtFires, selected]);
-  const fireRows = useMemo(() => new Map(districtFires.map((fire) => [fire.id, fire])), [districtFires]);
-
-  const districtRows = useMemo(
-    () => meta.distritos
-      .map(({ code, name }) => ({ code, name, value: config.pick(byDistrict.get(code)) }))
-      .sort((a, b) => b.value - a.value),
-    [meta, byDistrict, config],
-  );
-  const max = Math.max(1, ...districtRows.map((row) => row.value));
-  const color = useMemo(() => scaleSequentialSqrt(palette).domain([0, max]), [max]);
+  const { names, muniNames, byDistrict, districtFires, summary, fireRows, districtRows, max, color } = useMapData({ meta, fires, year, config, selected });
+  const { geo, muniGeo, geoError, fireStatus, fireCollection } = useMapGeometry(year, selected);
 
   const visibleIds = useMemo(() => (pointIds ? new Set(pointIds) : null), [pointIds]);
   const listFires = visibleIds ? districtFires.filter((fire) => visibleIds.has(fire.id)) : districtFires;
   const selectedFireRow = selectedFire === null ? null : fireRows.get(selectedFire) ?? null;
-
-  const fireKey = `${year}/${selected}`;
-  const fireStatus = selected ? (fireState.key === fireKey ? fireState.status : 'loading') : 'idle';
-  const fireCollection = selected && fireState.key === fireKey ? fireState.data : null;
 
   const legendColor = useMemo(() => {
     if (!selected) return color;
@@ -57,31 +31,6 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
   const legendMax = legendColor.domain()[1];
   const legendStops = Array.from({ length: 11 }, (_, index) => legendColor((index / 10) * legendMax)).join(',');
 
-  // ---- loading ----
-  useEffect(() => {
-    let active = true;
-    loadDistrictGeometry().then((data) => active && setGeo(data)).catch((error) => {
-      console.error(error);
-      if (active) setGeoError(true);
-    });
-    loadMunicipalityGeometry().then((data) => active && setMuniGeo(data)).catch(console.error);
-    return () => { active = false; };
-  }, []);
-
-  useEffect(() => {
-    if (!selected) return undefined;
-    let active = true;
-    const key = `${year}/${selected}`;
-    loadFireGeometry(year, selected)
-      .then((data) => active && setFireState({ key, data, status: 'ready' }))
-      .catch((error) => {
-        console.error(error);
-        if (active) setFireState({ key, data: null, status: 'error' });
-      });
-    return () => { active = false; };
-  }, [selected, year]);
-
-  // ---- actions ----
   const resetFire = () => {
     setSelectedFire(null);
     setPointIds(null);
@@ -96,7 +45,7 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
     setYear(value);
     resetFire();
   };
-  // One level back: fire card -> overlap filter -> national view.
+  
   const goBack = () => {
     if (selectedFire !== null) setSelectedFire(null);
     else if (pointIds) setPointIds(null);
