@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import githubLogo from './assets/github-logo.png';
+import MapExplorer from './components/MapExplorer.jsx';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import { coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
@@ -15,6 +16,9 @@ export default function App() {
   const [sortDescending, setSortDescending] = useState(true);
   const [normalized, setNormalized] = useState(false);
   const [status, setStatus] = useState('loading');
+  const [view, setView] = useState('map');
+  const [mapMetric, setMapMetric] = useState('count');
+  const [selectedDistrict, setSelectedDistrict] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -56,11 +60,12 @@ export default function App() {
         <div className="topbar-links"><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
-        <Sidebar chartType={chartType} rankingsOpen={rankingsOpen} setChartType={setChartType} setRankingsOpen={setRankingsOpen} coverages={coverages} />
+        <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={setChartType} setRankingsOpen={setRankingsOpen} coverages={coverages} />
         <div className="main-content" id="inicio">
           {status === 'loading' && <p>Loading data…</p>}
           {status === 'error' && <p>Could not load data.</p>}
-          {status === 'ready' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} coverages={coverages} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />}
+          {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
+          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} coverages={coverages} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} />}
         </div>
       </div>
     </div>
