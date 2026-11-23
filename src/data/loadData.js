@@ -45,3 +45,27 @@ export function loadFireGeometry(ano, di) {
   }
   return geometryCache.get(key);
 }
+
+let districtGeometryPromise = null;
+
+let municipalityGeometryPromise = null;
+
+export function loadDistrictGeometry() {
+  if (!districtGeometryPromise) {
+    districtGeometryPromise = fetchJson('geo/distritos.json').catch((error) => {
+      districtGeometryPromise = null;
+      throw error;
+    });
+  }
+  return districtGeometryPromise;
+}
+
+export function loadMunicipalityGeometry() {
+  if (!municipalityGeometryPromise) {
+    municipalityGeometryPromise = fetchJson('geo/concelhos.json').catch((error) => {
+      municipalityGeometryPromise = null;
+      throw error;
+    });
+  }
+  return municipalityGeometryPromise;
+}
