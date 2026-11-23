@@ -82,7 +82,11 @@
 .map-legend.vertical .legend-body { display: flex; gap: 6px; height: min(220px, 30vh); }
 .map-legend.vertical .legend-bar { width: 12px; height: 100%; }
 .map-legend.vertical .legend-scale { flex-direction: column; }
-.map-status { position: absolute; top: 16px; right: 16px; margin: 0; color: #6b756e; font-size: 12px; }
+.map-status { position: absolute; top: 24px; right: 68px; margin: 0; color: #6b756e; font-size: 12px; }
+
+.map-zoom { position: absolute; top: 16px; right: 16px; z-index: 3; display: grid; gap: 6px; }
+.map-zoom button { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--card-bg); box-shadow: var(--card-shadow); color: #354d40; font-size: 18px; line-height: 1; transition: background .15s ease; }
+.map-zoom button:hover { background: #f6e5bb; }
 
 .fire-card { position: absolute; right: 16px; bottom: 16px; left: 16px; z-index: 4; max-height: 36%; padding: 14px 18px; overflow-y: auto; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .94); box-shadow: 0 14px 36px rgba(35, 59, 50, .28); backdrop-filter: blur(6px); }
 .fire-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
