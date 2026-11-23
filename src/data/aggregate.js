@@ -7,6 +7,14 @@ export const coverages = [
   { key: 'shrubland', label: 'Shrubland', color: '#f5aa3c' },
 ];
 
+export const causes = [
+  { key: 'negligent', tipo: 'Negligente', label: 'Negligent', color: '#f2c94c' },
+  { key: 'intentional', tipo: 'Intencional', label: 'Intentional', color: '#c62828' },
+  { key: 'rekindling', tipo: 'Reacendimento', label: 'Rekindling', color: '#8d4e2a' },
+  { key: 'natural', tipo: 'Natural', label: 'Natural', color: '#2f80ed' },
+  { key: 'unknown', tipo: 'Desconhecida', label: 'Unknown', color: '#9e9e9e' },
+];
+
 export const years = Array.from({ length: 12 }, (_, index) => 2025 - index);
 
 const UNKNOWN = 'Desconhecido';
@@ -49,6 +57,7 @@ const toRankingRow = (key, label, area, stats) => ({
   forest: stats?.pov ?? 0,
   shrubland: stats?.mato ?? 0,
   agricultural: stats?.agri ?? 0,
+  ...Object.fromEntries(causes.map((cause) => [cause.key, stats?.por_causa?.[cause.tipo] ?? 0])),
 });
 
 export function getDistricts() {

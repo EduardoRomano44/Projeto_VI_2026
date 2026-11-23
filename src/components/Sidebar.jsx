@@ -3,7 +3,7 @@ import rankingsIcon from '../assets/sidebar/rankings-logo.png';
 import changesIcon from '../assets/sidebar/changes-logo.png';
 import interventionIcon from '../assets/sidebar/intervention-logo.png';
 
-export default function Sidebar({ view, setView, chartType, rankingsOpen, setChartType, setRankingsOpen, coverages }) {
+export default function Sidebar({ view, setView, chartType, rankingsOpen, setChartType, setRankingsOpen, legend }) {
   return (
     <aside className="sidebar">
       <nav className="sidebar-navigation" aria-label="Navegação principal">
@@ -23,10 +23,10 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
       </nav>
       {view === 'rankings' && (
         <div className="sidebar-legend">
-          {coverages.map((coverage) => (
-            <div className="legend-item" key={coverage.key}>
-              <span className="legend-swatch" style={{ backgroundColor: coverage.color }} />
-              {coverage.label}
+          {legend.map((item) => (
+            <div className="legend-item" key={item.key}>
+              <span className="legend-swatch" style={{ backgroundColor: item.color }} />
+              {item.label}
             </div>
           ))}
         </div>
