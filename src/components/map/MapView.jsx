@@ -74,6 +74,7 @@ export default function MapView({
       .classed('district', true)
       .attr('d', path)
       .attr('fill', (feature) => color(valueOf(feature)))
+      .on('mouseenter', (event) => select(event.currentTarget).raise())
       .on('mousemove', (event, feature) => {
         const stats = byDistrict.get(codeOf(feature));
         showTip(event, names.get(codeOf(feature)) ?? codeOf(feature), [
@@ -144,7 +145,7 @@ export default function MapView({
       .classed('fire', true)
       .attr('d', (item) => path(item.feature))
       .attr('fill', (item) => fireColor(item.row?.area_ha ?? 0))
-      .on('mouseenter', (event, item) => handlersRef.current.onHoverFire(item.id))
+      .on('mouseenter', (_, item) => handlersRef.current.onHoverFire(item.id))
       .on('mousemove', (event, item) => {
         if (!item.row) return;
         showTip(event, fireTitle(item.row), [
@@ -163,7 +164,9 @@ export default function MapView({
       .classed('hover', (item) => item.id === hoverFire)
       .classed('faded', (item) => visibleIds !== null && !visibleIds.has(item.id));
     fires.filter((item) => item.id === selectedFire || item.id === hoverFire).raise();
-    svg.selectAll('path.district').classed('hover', (feature) => codeOf(feature) === hoverDistrict);
+    const districts = svg.selectAll('path.district');
+    districts.classed('hover', (feature) => codeOf(feature) === hoverDistrict);
+    districts.filter((feature) => codeOf(feature) === hoverDistrict).raise(); // draw its full border above the neighbours
   }, [selectedFire, hoverFire, visibleIds, hoverDistrict, fireCollection, fireRows, geo]);
 
   const handleSvgClick = (event) => {
