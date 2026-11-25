@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { max, schemeDark2, schemeTableau10 } from 'd3';
 import ScatterPlot from './ScatterPlot.jsx';
 import YearSlider from './YearSlider.jsx';
-import { aggregate, causes, filterFires } from '../data/aggregate.js';
+import { aggregate, causes, coverages, filterFires } from '../data/aggregate.js';
 import { getLoadedData } from '../data/loadData.js';
 import { causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './map/mapShared.js';
 import { useI18n } from '../i18n.jsx';
@@ -11,6 +11,7 @@ import './map/map.css';
 const UNKNOWN_CAUSE = 'Desconhecida';
 const DISTRICT_COLORS = [...schemeTableau10, ...schemeDark2];
 const hasTimes = (fire) => fire.t1i_min !== null && fire.t1i_min !== undefined && fire.dur_min !== null && fire.dur_min !== undefined;
+const COVER_FIELDS = { forest: 'pov', shrubland: 'mato', agricultural: 'agri' };
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
 
 export function getCategories(colorBy, t) {
@@ -103,22 +104,37 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
     return () => window.removeEventListener('keydown', onKey);
   }, [setFocusKey]);
 
-  const renderTooltip = (fire) => (
-    <>
-      <strong>{fireTitle(fire, t)}</strong>
-      <span className="scatter-tooltip-place">{[fire.freguesia, muniNames.get(fire.dico), names.get(fire.di)].filter(Boolean).join(' · ')}</span>
-      <dl>
-        <div><dt>{t('fire.start')}</dt><dd>{fmtDate(fire.inicio, locale)}</dd></div>
-        <div><dt>{t('fire.cause')}</dt><dd>{causeLabel(fire.causa_tipo ?? UNKNOWN_CAUSE, t)}</dd></div>
-        <div><dt>{t('fire.firstIntervention')}</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
-        <div><dt>{t('fire.duration')}</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
-        <div><dt>{t('fire.area')}</dt><dd>{areaOrDash(fire.area_ha)}</dd></div>
-        <div className="sub"><dt>{t('series.forest')}</dt><dd>{areaOrDash(fire.pov)}</dd></div>
-        <div className="sub"><dt>{t('series.shrubland')}</dt><dd>{areaOrDash(fire.mato)}</dd></div>
-        <div className="sub"><dt>{t('series.agricultural')}</dt><dd>{areaOrDash(fire.agri)}</dd></div>
-      </dl>
-    </>
-  );
+  const renderTooltip = (fire) => {
+    const cause = fire.causa_tipo ?? UNKNOWN_CAUSE;
+    const causeColor = causes.find((item) => item.tipo === cause)?.color;
+    return (
+      <>
+        <strong className="scatter-tooltip-title">{fireTitle(fire, t)}</strong>
+        <span className="scatter-tooltip-place">{[fire.freguesia, muniNames.get(fire.dico), names.get(fire.di)].filter(Boolean).join(' · ')}</span>
+        <dl>
+          <div><dt>{t('fire.start')}</dt><dd>{fmtDate(fire.inicio, locale)}</dd></div>
+          <div><dt><span className="scatter-tooltip-swatch" style={{ backgroundColor: causeColor }} />{t('fire.cause')}</dt><dd>{causeLabel(cause, t)}</dd></div>
+          <div><dt>{t('fire.firstIntervention')}</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
+          <div><dt>{t('fire.duration')}</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
+        </dl>
+        <hr />
+        <dl>
+          {coverages.map((cover) => {
+            const value = fire[COVER_FIELDS[cover.key]];
+            const share = value !== null && value !== undefined && fire.area_ha ? ` (${((value / fire.area_ha) * 100).toFixed(1)}%)` : '';
+            return (
+              <div key={cover.key}>
+                <dt><span className="scatter-tooltip-swatch" style={{ backgroundColor: cover.color }} />{t(`series.${cover.key}`)}</dt>
+                <dd>{areaOrDash(value)}{share}</dd>
+              </div>
+            );
+          })}
+        </dl>
+        <hr />
+        <div className="scatter-tooltip-total"><span>{t('chart.total')}</span><span>{areaOrDash(fire.area_ha)}</span></div>
+      </>
+    );
+  };
 
   return (
     <main className="dashboard analysis-dashboard" id="analysis">

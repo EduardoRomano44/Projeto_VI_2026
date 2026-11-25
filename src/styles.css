@@ -132,13 +132,16 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .scatter-trend { stroke: var(--ink); stroke-dasharray: 7 5; stroke-linecap: round; stroke-width: 2.5; pointer-events: none; }
 .analysis-view-fire { position: absolute; top: 8px; right: 8px; z-index: 4; padding: 7px 14px; border: 1px solid var(--moss-700); border-radius: 999px; background: var(--moss-700); box-shadow: 0 2px 6px rgba(35, 59, 50, .2); color: var(--beige-50); font-size: 13px; }
 .analysis-view-fire:hover { background: var(--moss-900); }
-.scatter-tooltip { position: absolute; z-index: 5; display: grid; gap: 4px; min-width: 220px; max-width: 280px; padding: 10px 12px; border-radius: 8px; background: var(--moss-900); box-shadow: 0 6px 18px rgba(35, 59, 50, .3); color: var(--beige-50); font-size: 12px; line-height: 1.35; pointer-events: none; }
-.scatter-tooltip strong { font-size: 14px; }
-.scatter-tooltip-place { color: var(--moss-300); }
-.scatter-tooltip dl { display: grid; gap: 2px; margin: 4px 0 0; }
+.scatter-tooltip { position: absolute; z-index: 5; display: grid; gap: 6px; width: 310px; padding: 14px 18px; border: 1.5px solid var(--moss-300); border-radius: 4px; background: var(--beige-50); filter: drop-shadow(0 2px 3px rgba(35, 59, 50, .18)); color: var(--ink); font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.3; pointer-events: none; }
+.scatter-tooltip-title { font-size: 17px; font-weight: 700; }
+.scatter-tooltip-place { margin-top: -4px; color: var(--muted); font-size: 13px; }
+.scatter-tooltip dl { display: grid; gap: 7px; margin: 4px 0 0; }
 .scatter-tooltip dl div { display: flex; justify-content: space-between; gap: 12px; }
-.scatter-tooltip dl .sub { padding-left: 10px; color: var(--moss-300); }
+.scatter-tooltip dt { display: flex; align-items: center; gap: 8px; }
 .scatter-tooltip dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.scatter-tooltip-swatch { flex: 0 0 auto; width: 13px; height: 13px; }
+.scatter-tooltip hr { width: 100%; margin: 4px 0 0; border: 0; border-top: 1px dashed var(--muted); }
+.scatter-tooltip-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
 .year-slider { width: 62%; margin: 10px auto 0; padding: 0 14px; }
 .year-slider-track { position: relative; height: 30px; cursor: pointer; touch-action: none; }
 .year-slider-track:focus-visible { outline-offset: 6px; }
