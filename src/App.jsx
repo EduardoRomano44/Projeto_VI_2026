@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import githubLogo from './assets/github-logo.png';
 import MapExplorer from './components/MapExplorer.jsx';
+import InterventionAnalysis, { getCategories } from './components/InterventionAnalysis.jsx';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -23,6 +24,8 @@ export default function App() {
   const [view, setView] = useState('map');
   const [mapMetric, setMapMetric] = useState('count');
   const [selectedDistrict, setSelectedDistrict] = useState(null);
+  const [analysisColorBy, setAnalysisColorBy] = useState('cause');
+  const [analysisFocus, setAnalysisFocus] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -38,6 +41,11 @@ export default function App() {
   const activeSeries = useMemo(
     () => (chartType === 'burned-area' ? coverages : causes).map((item) => ({ ...item, label: t(`series.${item.key}`) })),
     [chartType, t],
+  );
+
+  const analysisCategories = useMemo(
+    () => (status === 'ready' ? getCategories(analysisColorBy, t) : []),
+    [analysisColorBy, status, t],
   );
 
   const rows = useMemo(() => {
@@ -75,12 +83,13 @@ export default function App() {
         <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
-        <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={activeSeries} />
+        <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : activeSeries} legendFocus={analysisFocus} onLegendClick={(key) => setAnalysisFocus((current) => (current === key ? null : key))} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
         <div className="main-content" id="inicio">
           {status === 'loading' && <p>{t('app.loading')}</p>}
           {status === 'error' && <p>{t('app.error')}</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} />}
+          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} focusKey={analysisFocus} setFocusKey={setAnalysisFocus} categories={analysisCategories} />}
         </div>
       </div>
     </div>

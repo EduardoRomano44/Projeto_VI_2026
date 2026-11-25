@@ -70,8 +70,8 @@ nav a { display: flex; align-items: center; gap: 12px; min-height: 34px; padding
 .section-kicker { margin: 0 0 8px; color: var(--moss-500); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
 h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: clamp(26px, 3vw, 37px); font-weight: 400; text-transform: uppercase; letter-spacing: .035em; }
 .controls { display: flex; align-items: flex-end; gap: 18px; padding: 17px 0 22px; border-top: 1px solid var(--moss-300); border-bottom: 1px solid var(--line); }
-.controls label, .sort-control, .button-control { display: grid; gap: 7px; color: var(--muted-2); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
-.controls select { min-width: 115px; padding: 8px 26px 8px 9px; border: 1px solid var(--moss-300); border-radius: 2px; background: var(--beige-50); color: var(--ink); font-size: 13px; letter-spacing: 0; text-transform: none; }
+.controls label, .analysis-controls label, .sort-control, .button-control { display: grid; gap: 7px; color: var(--muted-2); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+.controls select, .analysis-controls select { min-width: 115px; padding: 8px 26px 8px 9px; border: 1px solid var(--moss-300); border-radius: 2px; background: var(--beige-50); color: var(--ink); font-size: 13px; letter-spacing: 0; text-transform: none; }
 .toggle-buttons { display: flex; }
 .toggle-buttons button { height: 32px; padding: 0 12px; border: 1px solid var(--moss-300); background: var(--beige-50); color: var(--muted); font-size: 13px; text-transform: none; }
 .toggle-buttons button + button { border-left: 0; }
@@ -105,6 +105,48 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 
 .nav-link.active { border-color: var(--beige-400); background: var(--beige-300); box-shadow: inset 3px 0 0 var(--ember); color: var(--moss-900); }
 
+.legend-button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; transition: opacity .15s ease; }
+.legend-button:hover { color: var(--moss-900); }
+.legend-button.dimmed { opacity: .35; }
+.sidebar-legend.compact { gap: 5px; overflow-y: auto; font-size: 14px; }
+.sidebar-legend.compact .legend-swatch { width: 12px; height: 12px; }
+
+.analysis-dashboard { max-width: 1200px; padding-top: 40px; }
+.analysis-dashboard h1 { font-size: clamp(20px, 2vw, 34px); white-space: nowrap; }
+.analysis-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 24px; margin-bottom: 18px; }
+.analysis-controls { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; min-width: 0; }
+.analysis-controls .checkbox-control { margin-left: 0; font-size: 12px; text-transform: uppercase; }
+.stat-grid.analysis-stats { flex: 0 0 auto; grid-template-columns: repeat(3, auto); }
+.analysis-stats .stat-card { align-content: end; min-width: 118px; max-width: 160px; }
+.analysis-stats .stat-card strong { white-space: nowrap; }
+.analysis-chart { position: relative; padding-top: 0; }
+.scatter-wrap { position: relative; }
+.scatter-plot { display: block; width: 100%; height: auto; overflow: visible; }
+.scatter-background { fill: transparent; }
+.scatter-year { fill: var(--beige-200); font-family: inherit; font-size: 150px; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; pointer-events: none; }
+.scatter-plot .grid, .scatter-plot .axis, .scatter-label { pointer-events: none; }
+.scatter-label { fill: var(--muted); font-size: 13px; }
+.scatter-points circle { stroke: rgba(35, 64, 45, .55); stroke-width: .6; cursor: pointer; }
+.scatter-points circle:hover { stroke: var(--moss-900); stroke-width: 2; }
+.scatter-tooltip { position: absolute; z-index: 5; display: grid; gap: 4px; min-width: 220px; max-width: 280px; padding: 10px 12px; border-radius: 8px; background: var(--moss-900); box-shadow: 0 6px 18px rgba(35, 59, 50, .3); color: var(--beige-50); font-size: 12px; line-height: 1.35; pointer-events: none; }
+.scatter-tooltip strong { font-size: 14px; }
+.scatter-tooltip-place { color: var(--moss-300); }
+.scatter-tooltip dl { display: grid; gap: 2px; margin: 4px 0 0; }
+.scatter-tooltip dl div { display: flex; justify-content: space-between; gap: 12px; }
+.scatter-tooltip dl .sub { padding-left: 10px; color: var(--moss-300); }
+.scatter-tooltip dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
+.year-slider { width: 62%; margin: 10px auto 0; padding: 0 14px; }
+.year-slider-track { position: relative; height: 30px; cursor: pointer; touch-action: none; }
+.year-slider-track:focus-visible { outline-offset: 6px; }
+.year-slider-line { position: absolute; top: 9px; right: 0; left: 0; height: 2px; background: var(--moss-700); }
+.year-slider-tick { position: absolute; top: 5px; width: 2px; height: 10px; background: var(--moss-700); transform: translateX(-50%); }
+.year-slider-tick.end { top: 0; height: 20px; }
+.year-slider-thumb { position: absolute; top: 14px; width: 20px; height: 14px; fill: none; stroke: var(--moss-700); stroke-linecap: round; stroke-linejoin: round; stroke-width: 3.5; transform: translateX(-50%); transition: left .35s ease; pointer-events: none; }
+.year-slider-labels { position: relative; height: 20px; }
+.year-slider-labels button { position: absolute; top: 0; padding: 0 2px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; transform: translateX(-50%); }
+.year-slider-labels button:hover { color: var(--moss-900); }
+.year-slider-labels button.selected { color: var(--moss-900); font-weight: 700; }
+
 @media (max-width: 720px) {
   .app-shell { display: block; }
   .workspace { display: block; }
@@ -123,4 +165,9 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
   .controls label { flex: 1 1 130px; }
   .checkbox-control { margin-left: 0; }
   .chart-meta { margin-left: 20px; }
+  .analysis-dashboard h1 { white-space: normal; }
+  .analysis-top { flex-direction: column; align-items: stretch; }
+  .year-slider { width: auto; margin: 10px 0 0; }
+  .year-slider-labels button { font-size: 9px; }
+  .stat-grid.analysis-stats { width: 100%; grid-template-columns: repeat(3, 1fr); }
 }

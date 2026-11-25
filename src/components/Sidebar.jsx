@@ -4,7 +4,7 @@ import changesIcon from '../assets/sidebar/changes-logo.png';
 import interventionIcon from '../assets/sidebar/intervention-logo.png';
 import { useI18n } from '../i18n.jsx';
 
-export default function Sidebar({ view, setView, chartType, rankingsOpen, setChartType, setRankingsOpen, legend }) {
+export default function Sidebar({ view, setView, chartType, rankingsOpen, setChartType, setRankingsOpen, legend, legendFocus, onLegendClick, compactLegend }) {
   const { t } = useI18n();
   return (
     <aside className="sidebar">
@@ -21,7 +21,7 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
           </div>
         </div>
         <a className="nav-link" href="#changes"><img className="nav-icon" src={changesIcon} alt="" /> {t('nav.changes')}</a>
-        <a className="nav-link" href="#analysis"><img className="nav-icon" src={interventionIcon} alt="" /> {t('nav.analysis')}</a>
+        <a className={`nav-link ${view === 'analysis' ? 'active' : ''}`} href="#analysis" onClick={() => setView('analysis')}><img className="nav-icon" src={interventionIcon} alt="" /> {t('nav.analysis')}</a>
       </nav>
       {view === 'rankings' && (
         <div className="sidebar-legend">
@@ -30,6 +30,22 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
               <span className="legend-swatch" style={{ backgroundColor: item.color }} />
               {item.label}
             </div>
+          ))}
+        </div>
+      )}
+      {view === 'analysis' && (
+        <div className={`sidebar-legend ${compactLegend ? 'compact' : ''}`}>
+          {legend.map((item) => (
+            <button
+              type="button"
+              className={`legend-item legend-button ${legendFocus !== null && legendFocus !== item.key ? 'dimmed' : ''}`}
+              key={item.key}
+              aria-pressed={legendFocus === item.key}
+              onClick={() => onLegendClick(item.key)}
+            >
+              <span className="legend-swatch" style={{ backgroundColor: item.color }} />
+              {item.label}
+            </button>
           ))}
         </div>
       )}
