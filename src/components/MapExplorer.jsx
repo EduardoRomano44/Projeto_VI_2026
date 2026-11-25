@@ -8,13 +8,12 @@ import { METRICS, NO_FILTERS, palette } from './map/mapShared.js';
 import { useMapData, useMapGeometry } from './map/useMapData.js';
 import { useI18n } from '../i18n.jsx';
 
-export default function MapExplorer({ year, setYear, years, metric, setMetric, selected, setSelected }) {
+export default function MapExplorer({ year, setYear, years, metric, setMetric, selected, setSelected, selectedFire, setSelectedFire }) {
   const { t } = useI18n();
   const { meta, fires } = getLoadedData();
   const config = METRICS[metric];
   const metricLabel = t(`metric.${metric}`);
 
-  const [selectedFire, setSelectedFire] = useState(null);
   const [pointIds, setPointIds] = useState(null);
   const [hoverFire, setHoverFire] = useState(null);
   const [hoverDistrict, setHoverDistrict] = useState(null);

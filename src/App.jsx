@@ -26,6 +26,7 @@ export default function App() {
   const [selectedDistrict, setSelectedDistrict] = useState(null);
   const [analysisColorBy, setAnalysisColorBy] = useState('cause');
   const [analysisFocus, setAnalysisFocus] = useState(null);
+  const [mapFire, setMapFire] = useState(null);
 
   useEffect(() => {
     let active = true;
@@ -61,6 +62,14 @@ export default function App() {
     return sortDescending ? sorted : sorted.reverse();
   }, [activeSeries, district, groupBy, normalized, priority, sortDescending, status, year]);
 
+  const viewFireOnMap = (fire) => {
+    setYear(fire.ano);
+    setSelectedDistrict(fire.di);
+    setMapFire(fire.id);
+    setView('map');
+    window.scrollTo(0, 0);
+  };
+
   const changeChartType = (type) => {
     setChartType(type);
     setPriority('total');
@@ -87,9 +96,9 @@ export default function App() {
         <div className="main-content" id="inicio">
           {status === 'loading' && <p>{t('app.loading')}</p>}
           {status === 'error' && <p>{t('app.error')}</p>}
-          {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
+          {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} />}
-          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} focusKey={analysisFocus} setFocusKey={setAnalysisFocus} categories={analysisCategories} />}
+          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} focusKey={analysisFocus} setFocusKey={setAnalysisFocus} categories={analysisCategories} onViewFire={viewFireOnMap} />}
         </div>
       </div>
     </div>

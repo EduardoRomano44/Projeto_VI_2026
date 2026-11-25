@@ -21,11 +21,12 @@ export function getCategories(colorBy, t) {
 
 export const categoryKey = (colorBy, fire) => (colorBy === 'cause' ? fire.causa_tipo ?? UNKNOWN_CAUSE : fire.di);
 
-export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, focusKey, setFocusKey, categories }) {
+export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, focusKey, setFocusKey, categories, onViewFire }) {
   const { t, locale } = useI18n();
   const { meta, fires } = getLoadedData();
   const [logScale, setLogScale] = useState(true);
   const [districtFilter, setDistrictFilter] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
   const selectedDistrict = colorBy === 'district' ? focusKey : districtFilter;
 
   const names = useMemo(() => new Map(meta.distritos.map((item) => [item.code, item.name])), [meta]);
@@ -52,6 +53,11 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
 
   const visible = useMemo(() => (focusKey === null ? points : points.filter((fire) => categoryOf(fire) === focusKey)), [points, focusKey, categoryOf]);
   const summary = useMemo(() => aggregate(visible), [visible]);
+  const selectedFire = focusKey === null ? null : visible.find((fire) => fire.id === selectedId) ?? null;
+
+  useEffect(() => {
+    if (selectedId !== null && !selectedFire) setSelectedId(null);
+  }, [selectedId, selectedFire]);
   const focusLabel = categories.find((item) => item.key === focusKey)?.label;
   const scopeName = [focusLabel, colorBy === 'cause' ? names.get(districtFilter) : null].filter(Boolean).join(' · ') || 'Portugal';
   const scopeLabel = `${scopeName} · ${year}`;
@@ -74,10 +80,25 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
     if (colorBy === 'district') setFocusKey(code);
     else setDistrictFilter(code);
   };
-  const togglePoint = (key) => setFocusKey((current) => (current === key ? null : key));
+  const clearSelection = () => {
+    setSelectedId(null);
+    setFocusKey(null);
+  };
+  const clickPoint = (fire) => {
+    if (fire.id === selectedId) {
+      clearSelection();
+      return;
+    }
+    setSelectedId(fire.id);
+    setFocusKey(categoryOf(fire));
+  };
 
   useEffect(() => {
-    const onKey = (event) => { if (event.key === 'Escape') setFocusKey(null); };
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      setSelectedId(null);
+      setFocusKey(null);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [setFocusKey]);
@@ -143,13 +164,15 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           colorOf={colorOf}
           categoryOf={categoryOf}
           focusKey={focusKey}
-          onPointClick={togglePoint}
-          onBackgroundClick={() => setFocusKey(null)}
+          selectedId={selectedFire?.id ?? null}
+          onPointClick={clickPoint}
+          onBackgroundClick={clearSelection}
           xLabel={t(logScale ? 'analysis.xAxisLog' : 'analysis.xAxis')}
           yLabel={t(logScale ? 'analysis.yAxisLog' : 'analysis.yAxis')}
           ariaLabel={t('analysis.chart')}
           renderTooltip={renderTooltip}
         />
+        {selectedFire && <button type="button" className="analysis-view-fire" onClick={() => onViewFire(selectedFire)}>{t('analysis.viewFire')} →</button>}
       </section>
       <YearSlider year={year} years={years} onChange={changeYear} ariaLabel={t('stat.year')} />
     </main>

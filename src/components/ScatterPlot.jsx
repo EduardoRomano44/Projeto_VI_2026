@@ -19,13 +19,13 @@ function makeScale(log, max, range) {
 
 const ticksFor = (scale, log) => (log ? LOG_TICKS.filter((value) => value <= scale.domain()[1]) : scale.ticks(6));
 
-export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, onPointClick, onBackgroundClick, xLabel, yLabel, ariaLabel, renderTooltip }) {
+export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, onPointClick, onBackgroundClick, xLabel, yLabel, ariaLabel, renderTooltip }) {
   const svgRef = useRef(null);
   const wrapRef = useRef(null);
   const firstRender = useRef(true);
   const [hover, setHover] = useState(null);
   const callbacks = useRef({});
-  callbacks.current = { onPointClick, onBackgroundClick, categoryOf };
+  callbacks.current = { onPointClick, onBackgroundClick };
 
   useEffect(() => {
     const svg = select(svgRef.current);
@@ -94,16 +94,21 @@ export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMa
       .on('mouseleave', () => setHover(null))
       .on('click', (event, fire) => {
         event.stopPropagation();
-        callbacks.current.onPointClick(callbacks.current.categoryOf(fire));
+        callbacks.current.onPointClick(fire);
       })
+      .classed('selected', (fire) => fire.id === selectedId)
       .order()
       .transition(transition)
       .attr('cx', (fire) => x(fire.t1i_min))
       .attr('cy', (fire) => y(fire.dur_min))
       .attr('r', radius)
       .attr('fill', colorOf)
-      .style('opacity', (fire) => (isVisible(fire) ? 0.75 : 0));
-  }, [points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, xLabel, yLabel]);
+      .style('opacity', (fire) => {
+        if (!isVisible(fire)) return 0;
+        return fire.id === selectedId ? 1 : 0.75;
+      });
+    dots.selectAll('circle.selected').raise();
+  }, [points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel]);
 
   useEffect(() => { setHover(null); }, [year, focusKey]);
 
