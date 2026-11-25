@@ -17,6 +17,26 @@ function makeScale(log, max, range) {
   return scaleLinear().domain([0, max]).nice().range(range);
 }
 
+function fitTrend(points, log) {
+  if (points.length < 2) return null;
+  const forward = log ? Math.log1p : (value) => value;
+  const inverse = log ? Math.expm1 : (value) => value;
+  const xs = points.map((fire) => forward(fire.t1i_min));
+  const ys = points.map((fire) => forward(fire.dur_min));
+  const meanX = xs.reduce((total, value) => total + value, 0) / xs.length;
+  const meanY = ys.reduce((total, value) => total + value, 0) / ys.length;
+  let sxx = 0;
+  let sxy = 0;
+  xs.forEach((value, index) => {
+    sxx += (value - meanX) ** 2;
+    sxy += (value - meanX) * (ys[index] - meanY);
+  });
+  if (sxx === 0) return null;
+  const slope = sxy / sxx;
+  const intercept = meanY - slope * meanX;
+  return [Math.min(...xs), Math.max(...xs)].map((value) => [inverse(value), inverse(intercept + slope * value)]);
+}
+
 const ticksFor = (scale, log) => (log ? LOG_TICKS.filter((value) => value <= scale.domain()[1]) : scale.ticks(6));
 
 export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, onPointClick, onBackgroundClick, xLabel, yLabel, ariaLabel, renderTooltip }) {
@@ -47,6 +67,10 @@ export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMa
     const labelX = layer('scatter-label scatter-label-x', 'text').attr('x', INNER_W / 2).attr('y', INNER_H + 46).attr('text-anchor', 'middle');
     const labelY = layer('scatter-label scatter-label-y', 'text').attr('transform', `translate(${-56},${INNER_H / 2}) rotate(-90)`).attr('text-anchor', 'middle');
     const dots = layer('scatter-points');
+    const trend = layer('scatter-trend', 'line').attr('clip-path', 'url(#scatter-clip)');
+    if (svg.select('#scatter-clip').empty()) {
+      svg.append('defs').append('clipPath').attr('id', 'scatter-clip').append('rect').attr('width', INNER_W).attr('height', INNER_H);
+    }
 
     const transition = svg.transition().duration(firstRender.current ? 0 : DURATION);
     firstRender.current = false;
@@ -108,6 +132,17 @@ export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMa
         return fire.id === selectedId ? 1 : 0.75;
       });
     dots.selectAll('circle.selected').raise();
+
+    const line = fitTrend(points.filter(isVisible), logScale);
+    if (line) {
+      const [[x1, y1], [x2, y2]] = line;
+      if (trend.style('opacity') === '0' || trend.attr('x1') === null) {
+        trend.attr('x1', x(x1)).attr('y1', y(y1)).attr('x2', x(x1)).attr('y2', y(y1));
+      }
+      trend.transition(transition).attr('x1', x(x1)).attr('y1', y(y1)).attr('x2', x(x2)).attr('y2', y(y2)).style('opacity', 1);
+    } else {
+      trend.transition(transition).style('opacity', 0);
+    }
   }, [points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel]);
 
   useEffect(() => { setHover(null); }, [year, focusKey]);
