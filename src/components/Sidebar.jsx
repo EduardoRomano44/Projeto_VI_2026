@@ -22,6 +22,7 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
         </div>
         <a className="nav-link" href="#changes"><img className="nav-icon" src={changesIcon} alt="" /> {t('nav.changes')}</a>
         <a className={`nav-link ${view === 'analysis' ? 'active' : ''}`} href="#analysis" onClick={() => setView('analysis')}><img className="nav-icon" src={interventionIcon} alt="" /> {t('nav.analysis')}</a>
+        <a className={`nav-link ${view === 'weekday' ? 'active' : ''}`} href="#weekday" onClick={() => setView('weekday')}><img className="nav-icon" src={rankingsIcon} alt="" /> {t('nav.weekday')}</a>
       </nav>
       {view === 'rankings' && (
         <div className="sidebar-legend">

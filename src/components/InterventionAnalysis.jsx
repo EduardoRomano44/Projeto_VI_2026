@@ -10,7 +10,8 @@ import './map/map.css';
 
 const UNKNOWN_CAUSE = 'Desconhecida';
 const DISTRICT_COLORS = [...schemeTableau10, ...schemeDark2];
-const hasTimes = (fire) => fire.t1i_min !== null && fire.t1i_min !== undefined && fire.dur_min !== null && fire.dur_min !== undefined;
+const MIN_AREA_HA = 5;
+const hasTimes = (fire) => fire.t1i_min !== null && fire.t1i_min !== undefined && fire.dur_min !== null && fire.dur_min !== undefined && (fire.area_ha ?? 0) >= MIN_AREA_HA;
 const COVER_FIELDS = { forest: 'pov', shrubland: 'mato', agricultural: 'agri' };
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
 
@@ -22,11 +23,10 @@ export function getCategories(colorBy, t) {
 
 export const categoryKey = (colorBy, fire) => (colorBy === 'cause' ? fire.causa_tipo ?? UNKNOWN_CAUSE : fire.di);
 
-export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, focusKey, setFocusKey, categories, onViewFire }) {
+export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, focusKey, setFocusKey, districtFilter, setDistrictFilter, categories, onViewFire }) {
   const { t, locale } = useI18n();
   const { meta, fires } = getLoadedData();
   const [logScale, setLogScale] = useState(true);
-  const [districtFilter, setDistrictFilter] = useState(null);
   const [selectedId, setSelectedId] = useState(null);
   const selectedDistrict = colorBy === 'district' ? focusKey : districtFilter;
 

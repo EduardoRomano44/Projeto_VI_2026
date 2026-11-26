@@ -5,8 +5,10 @@ import InterventionAnalysis, { getCategories } from './components/InterventionAn
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
+import WeekdayByCause from './components/weekday/WeekdayByCause.jsx';
 import { causes, coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
 import { loadData } from './data/loadData.js';
+import { NO_FILTERS } from './components/map/mapShared.js';
 import { useI18n } from './i18n.jsx';
 
 export default function App() {
@@ -26,7 +28,10 @@ export default function App() {
   const [selectedDistrict, setSelectedDistrict] = useState(null);
   const [analysisColorBy, setAnalysisColorBy] = useState('cause');
   const [analysisFocus, setAnalysisFocus] = useState(null);
+  const [analysisDistrict, setAnalysisDistrict] = useState(null);
   const [mapFire, setMapFire] = useState(null);
+  const [mapFilters, setMapFilters] = useState(NO_FILTERS);
+  const [weekdayFilters, setWeekdayFilters] = useState({ metric: 'count', year: null, district: null, largeOnly: false });
 
   useEffect(() => {
     let active = true;
@@ -66,8 +71,64 @@ export default function App() {
     setYear(fire.ano);
     setSelectedDistrict(fire.di);
     setMapFire(fire.id);
+    setMapFilters(NO_FILTERS);
     setView('map');
     window.scrollTo(0, 0);
+  };
+
+  const viewSelectionOnMap = ({ year: nextYear, district: nextDistrict, cause }) => {
+    if (nextYear !== null) setYear(nextYear);
+    setSelectedDistrict(nextDistrict);
+    setMapFire(null);
+    setMapFilters({ ...NO_FILTERS, cause: cause ?? '' });
+    setView('map');
+    window.scrollTo(0, 0);
+  };
+
+  // Year, district and metric of a view; a null year or district means "all".
+  const readFilters = (source) => {
+    if (source === 'map') return { metric: mapMetric, year, district: selectedDistrict };
+    if (source === 'rankings') {
+      return {
+        metric: chartType === 'burned-area' ? 'area' : 'count',
+        year: groupBy === 'year' ? null : year,
+        district: groupBy === 'municipality' ? district : null,
+      };
+    }
+    if (source === 'analysis') return { year, district: analysisColorBy === 'district' ? analysisFocus : analysisDistrict };
+    return weekdayFilters;
+  };
+
+  const applyViewFilters = (target, filters) => {
+    if (target === 'weekday') {
+      setWeekdayFilters((current) => ({ ...current, metric: filters.metric ?? current.metric, year: filters.year, district: filters.district }));
+      return;
+    }
+    if (filters.year !== null) setYear(filters.year);
+    if (target === 'map') {
+      if (filters.metric) setMapMetric(filters.metric);
+      if (filters.district !== selectedDistrict || (filters.year !== null && filters.year !== year)) setMapFire(null);
+      setSelectedDistrict(filters.district);
+    }
+    // The ranking chart type is not carried over: it is chosen in the sidebar link.
+    if (target === 'rankings') {
+      if (filters.year === null) setGroupBy('year');
+      else if (filters.district === null) setGroupBy('district');
+      else {
+        setDistrict(filters.district);
+        setGroupBy('municipality');
+      }
+    }
+    if (target === 'analysis') {
+      if (analysisColorBy === 'district') setAnalysisFocus(filters.district);
+      else setAnalysisDistrict(filters.district);
+    }
+  };
+
+  // Changing view carries over the filters of the view being left.
+  const openView = (next) => {
+    if (next !== view) applyViewFilters(next, readFilters(view));
+    setView(next);
   };
 
   const changeChartType = (type) => {
@@ -92,13 +153,14 @@ export default function App() {
         <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
-        <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : activeSeries} legendFocus={analysisFocus} onLegendClick={(key) => setAnalysisFocus((current) => (current === key ? null : key))} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
+        <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : activeSeries} legendFocus={analysisFocus} onLegendClick={(key) => setAnalysisFocus((current) => (current === key ? null : key))} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
         <div className="main-content" id="inicio">
           {status === 'loading' && <p>{t('app.loading')}</p>}
           {status === 'error' && <p>{t('app.error')}</p>}
-          {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} />}
+          {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} />}
-          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} focusKey={analysisFocus} setFocusKey={setAnalysisFocus} categories={analysisCategories} onViewFire={viewFireOnMap} />}
+          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} focusKey={analysisFocus} setFocusKey={setAnalysisFocus} districtFilter={analysisDistrict} setDistrictFilter={setAnalysisDistrict} categories={analysisCategories} onViewFire={viewFireOnMap} />}
+          {status === 'ready' && view === 'weekday' && <WeekdayByCause years={years} filters={weekdayFilters} setFilters={setWeekdayFilters} onViewMap={viewSelectionOnMap} />}
         </div>
       </div>
     </div>
