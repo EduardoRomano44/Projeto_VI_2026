@@ -224,9 +224,8 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .weekday-grid line { stroke: var(--line); stroke-dasharray: 2 3; }
 .weekday-grid text, .weekday-label { fill: var(--muted); font-size: 13px; }
 .weekday-bars.compact .weekday-grid text, .weekday-bars.compact .weekday-label { font-size: 11px; }
-.weekday-baseline { stroke: var(--ink); stroke-width: 1.5; }
+.weekday-baseline { stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
 .weekday-hit { fill: transparent; }
-.weekday-bar { transition: y .4s ease, height .4s ease; }
 .weekday-bar.below { opacity: .45; }
 .hovered .weekday-bar { stroke: var(--moss-900); stroke-width: 1.5; }
 .weekday-value { fill: var(--ink); font-size: 14px; font-weight: 600; }

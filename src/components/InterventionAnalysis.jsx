@@ -154,21 +154,17 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           renderTooltip={renderTooltip}
         />
         {selectedFire && <button type="button" className="analysis-view-fire" onClick={() => onViewFire(selectedFire)}>{t('analysis.viewFire')} →</button>}
-        <div className="pin-bar">
-          {pinned.length === 0
-            ? <span className="map-note">{t('analysis.pinHint')}</span>
-            : (
-              <>
-                <span className="pin-label">{t('changes.pinned')}</span>
-                {pinned.map((item) => (
-                  <button key={`${item.kind}-${item.key}`} className="pin-chip" style={{ borderColor: item.color }} onClick={() => unpin(item.kind, item.key)} aria-label={t('changes.unpin', { name: item.label })}>
-                    {item.label} <span aria-hidden="true">×</span>
-                  </button>
-                ))}
-                <button className="pin-clear" onClick={() => setPins({ cause: [], district: [] })}>{t('changes.clearPins')}</button>
-              </>
-            )}
-        </div>
+        {pinned.length > 0 && (
+          <div className="pin-bar">
+            <span className="pin-label">{t('changes.pinned')}</span>
+            {pinned.map((item) => (
+              <button key={`${item.kind}-${item.key}`} className="pin-chip" style={{ borderColor: item.color }} onClick={() => unpin(item.kind, item.key)} aria-label={t('changes.unpin', { name: item.label })}>
+                {item.label} <span aria-hidden="true">×</span>
+              </button>
+            ))}
+            <button className="pin-clear" onClick={() => setPins({ cause: [], district: [] })}>{t('changes.clearPins')}</button>
+          </div>
+        )}
       </section>
     </main>
   );
