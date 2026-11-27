@@ -1,0 +1,68 @@
+/* Biggest movers (slope chart): same no-scroll shell as the map page. */
+.changes-toolbar { align-items: flex-end; }
+.changes-toggles { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; }
+.changes-toolbar .toggle-buttons { gap: 2px; padding: 3px; border-radius: 999px; background: var(--moss-100); }
+.changes-toolbar .toggle-buttons button { height: 28px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; }
+.changes-toolbar .toggle-buttons button.selected { background: #fff; box-shadow: 0 1px 3px rgba(35, 59, 50, .18); color: var(--moss-700); }
+.changes-toolbar .filter select { max-width: 150px; }
+
+.changes-grid { display: grid; flex: 1; grid-template-columns: minmax(190px, 230px) minmax(0, 1fr) minmax(190px, 230px); grid-template-rows: minmax(0, 1fr); gap: 20px; min-height: 0; }
+.changes-list { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
+.changes-list h2 { margin: 0; font-size: 12px; letter-spacing: .09em; text-transform: uppercase; }
+.changes-list .rank-list { flex: none; max-height: 100%; }
+.changes-list .rank-list button { grid-template-columns: 18px 1fr auto; gap: 6px; padding: 8px 8px; }
+.rank-name small { font-variant-numeric: tabular-nums; }
+.change-value { display: grid; justify-items: end; font-size: 13px; }
+.change-value small { color: var(--muted-2); font-size: 11px; font-weight: 400; }
+.changes-list.down .rank-list button.selected { box-shadow: inset 3px 0 0 #2f6fb5; }
+.changes-list.up .rank-list button.selected { box-shadow: inset 3px 0 0 #d4452b; }
+
+.changes-stage { min-height: 0; }
+.slope-svg { display: block; }
+.slope-axis { stroke: var(--line); stroke-width: 1.5; }
+.slope-year { fill: var(--moss-900); font-size: 15px; font-weight: 700; }
+.slope line, .slope circle, .slope-label { transition: opacity .15s ease, stroke-width .15s ease; }
+.slope-hit { stroke: transparent; stroke-width: 14; cursor: pointer; pointer-events: stroke; }
+.slope-label { fill: var(--ink); cursor: pointer; font-size: 12px; }
+.slope-num { fill: var(--muted); font-variant-numeric: tabular-nums; font-weight: 400; }
+
+.pin-bar { position: absolute; right: 14px; bottom: 10px; left: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 28px; }
+.pin-label { color: var(--muted-2); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
+.pin-chip { height: 26px; padding: 0 10px; border: 2px solid var(--moss-300); border-radius: 999px; background: var(--card-bg); color: var(--ink); font-size: 12px; }
+.pin-chip:hover { background: var(--beige-300); }
+.pin-clear { height: 26px; padding: 0 10px; border: 0; background: transparent; color: var(--moss-700); font-size: 12px; text-decoration: underline; }
+
+@media (max-width: 720px) {
+  .dashboard.map-dashboard.changes-dashboard { height: auto; }
+  .changes-grid { grid-template-columns: 1fr; grid-template-rows: none; }
+  .changes-stage { height: 520px; flex: none; }
+  .changes-toggles { justify-content: flex-start; }
+}
+
+.slope-badges text { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+
+
+/* Year picker: centred in the toolbar, the pair stays put and the years slide under it. */
+.changes-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.changes-toolbar .filter-bar { grid-column: 2; grid-row: 1; justify-self: center; }
+.changes-toolbar .changes-toggles { display: contents; }
+.changes-toolbar .changes-toggles > :first-child { grid-column: 3; grid-row: 1; justify-self: end; }
+.changes-toolbar .changes-toggles > :last-child { grid-column: 1; grid-row: 1; justify-self: start; }
+.changes-toolbar .filter { justify-items: center; }
+.year-range { position: relative; width: calc(var(--cell) * 4.5); height: 40px; border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); cursor: grab; touch-action: none; user-select: none; }
+.year-range.dragging { cursor: grabbing; }
+.year-pill { position: absolute; top: 4px; bottom: 4px; left: 50%; display: grid; place-items: center; width: calc(var(--cell) * 2 - 6px); transform: translateX(-50%); border-radius: 999px; background: var(--ember-soft); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-size: 12px; pointer-events: none; }
+.year-window { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; -webkit-mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(90deg, transparent, #000 24%, #000 76%, transparent); }
+.year-strip { position: absolute; top: 0; left: 50%; display: flex; height: 100%; transition: transform .3s cubic-bezier(.3, .8, .3, 1); }
+.year-range.dragging .year-strip { transition-duration: .1s; }
+.year-cell { display: grid; flex: none; place-items: center; width: var(--cell); color: var(--muted); font-size: 13px; letter-spacing: 0; font-variant-numeric: tabular-nums; transition: color .2s ease, opacity .2s ease; }
+.year-cell.in { color: #8a3c17; font-weight: 700; }
+@media (max-width: 720px) {
+  .changes-toolbar { display: flex; flex-wrap: wrap; justify-content: center; }
+  .changes-toolbar .changes-toggles { display: flex; flex-wrap: wrap; gap: 10px; }
+  .changes-toolbar .changes-toggles > * { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .year-strip { transition: none; }
+}
