@@ -26,7 +26,6 @@ export const categoryKey = (colorBy, fire) => (colorBy === 'cause' ? fire.causa_
 export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, focusKey, setFocusKey, districtFilter, setDistrictFilter, categories, onViewFire }) {
   const { t, locale } = useI18n();
   const { meta, fires } = getLoadedData();
-  const [logScale, setLogScale] = useState(true);
   const [selectedId, setSelectedId] = useState(null);
   const selectedDistrict = colorBy === 'district' ? focusKey : districtFilter;
 
@@ -158,10 +157,6 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
               {meta.distritos.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
             </select>
           </label>
-          <label className="checkbox-control">
-            <input type="checkbox" checked={logScale} onChange={(event) => setLogScale(event.target.checked)} />
-            <span>{t('analysis.logScale')}</span>
-          </label>
         </div>
         <div className="stat-grid analysis-stats">
           <div className="stat-card"><span>{t('stat.totalFires')}</span><strong>{fmtCount(summary.n)}</strong><em>{scopeLabel}</em></div>
@@ -173,7 +168,6 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
         <ScatterPlot
           points={points}
           year={year}
-          logScale={logScale}
           xMax={domains.xMax}
           yMax={domains.yMax}
           areaMax={domains.areaMax}
@@ -183,8 +177,8 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           selectedId={selectedFire?.id ?? null}
           onPointClick={clickPoint}
           onBackgroundClick={clearSelection}
-          xLabel={t(logScale ? 'analysis.xAxisLog' : 'analysis.xAxis')}
-          yLabel={t(logScale ? 'analysis.yAxisLog' : 'analysis.yAxis')}
+          xLabel={t('analysis.xAxis')}
+          yLabel={t('analysis.yAxis')}
           ariaLabel={t('analysis.chart')}
           renderTooltip={renderTooltip}
         />

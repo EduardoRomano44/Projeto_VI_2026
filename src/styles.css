@@ -115,7 +115,7 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .analysis-dashboard h1 { font-size: clamp(20px, 2vw, 34px); white-space: nowrap; }
 .analysis-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 24px; margin-bottom: 18px; }
 .analysis-controls { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; min-width: 0; }
-.analysis-controls .checkbox-control { margin-left: 0; font-size: 12px; text-transform: uppercase; }
+.analysis-scale-note { margin: 12px 0 0; color: var(--muted); font-size: 14px; line-height: 1.45; }
 .stat-grid.analysis-stats { flex: 0 0 auto; grid-template-columns: repeat(3, auto); }
 .analysis-stats .stat-card { align-content: end; min-width: 118px; max-width: 160px; }
 .analysis-stats .stat-card strong { white-space: nowrap; }

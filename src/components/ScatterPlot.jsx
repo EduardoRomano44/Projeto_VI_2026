@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { axisBottom, axisLeft, format, pointer, scaleLinear, scaleSqrt, scaleSymlog, select } from 'd3';
+import { axisBottom, axisLeft, format, pointer, scaleSqrt, scaleSymlog, select } from 'd3';
 
 const WIDTH = 900;
 const HEIGHT = 540;
@@ -12,17 +12,12 @@ const MAX_RADIUS = 28;
 const fmtTick = format(',d');
 const LOG_TICKS = [0, 1, 10, 100, 1000, 10000, 100000];
 
-function makeScale(log, max, range) {
-  if (log) return scaleSymlog().constant(1).domain([0, max]).range(range);
-  return scaleLinear().domain([0, max]).nice().range(range);
-}
+const makeScale = (max, range) => scaleSymlog().constant(1).domain([0, max]).range(range);
 
-function fitTrend(points, log) {
+function fitTrend(points) {
   if (points.length < 2) return null;
-  const forward = log ? Math.log1p : (value) => value;
-  const inverse = log ? Math.expm1 : (value) => value;
-  const xs = points.map((fire) => forward(fire.t1i_min));
-  const ys = points.map((fire) => forward(fire.dur_min));
+  const xs = points.map((fire) => Math.log1p(fire.t1i_min));
+  const ys = points.map((fire) => Math.log1p(fire.dur_min));
   const meanX = xs.reduce((total, value) => total + value, 0) / xs.length;
   const meanY = ys.reduce((total, value) => total + value, 0) / ys.length;
   let sxx = 0;
@@ -34,12 +29,12 @@ function fitTrend(points, log) {
   if (sxx === 0) return null;
   const slope = sxy / sxx;
   const intercept = meanY - slope * meanX;
-  return [Math.min(...xs), Math.max(...xs)].map((value) => [inverse(value), inverse(intercept + slope * value)]);
+  return [Math.min(...xs), Math.max(...xs)].map((value) => [Math.expm1(value), Math.expm1(intercept + slope * value)]);
 }
 
-const ticksFor = (scale, log) => (log ? LOG_TICKS.filter((value) => value <= scale.domain()[1]) : scale.ticks(6));
+const ticksFor = (scale) => LOG_TICKS.filter((value) => value <= scale.domain()[1]);
 
-export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, onPointClick, onBackgroundClick, xLabel, yLabel, ariaLabel, renderTooltip }) {
+export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, onPointClick, onBackgroundClick, xLabel, yLabel, ariaLabel, renderTooltip }) {
   const svgRef = useRef(null);
   const wrapRef = useRef(null);
   const firstRender = useRef(true);
@@ -75,12 +70,12 @@ export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMa
     const transition = svg.transition().duration(firstRender.current ? 0 : DURATION);
     firstRender.current = false;
 
-    const x = makeScale(logScale, xMax, [0, INNER_W]);
-    const y = makeScale(logScale, yMax, [INNER_H, 0]);
+    const x = makeScale(xMax, [0, INNER_W]);
+    const y = makeScale(yMax, [INNER_H, 0]);
     const r = scaleSqrt().domain([0, areaMax]).range([MIN_RADIUS, MAX_RADIUS]);
     const radius = (fire) => r(fire.area_ha ?? 0);
-    const xTicks = ticksFor(x, logScale);
-    const yTicks = ticksFor(y, logScale);
+    const xTicks = ticksFor(x);
+    const yTicks = ticksFor(y);
 
     gridX.transition(transition).call(axisBottom(x).tickValues(xTicks).tickSize(-INNER_H).tickFormat(''));
     gridY.transition(transition).call(axisLeft(y).tickValues(yTicks).tickSize(-INNER_W).tickFormat(''));
@@ -133,7 +128,7 @@ export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMa
       });
     dots.selectAll('circle.selected').raise();
 
-    const line = fitTrend(points.filter(isVisible), logScale);
+    const line = fitTrend(points.filter(isVisible));
     if (line) {
       const [[x1, y1], [x2, y2]] = line;
       if (trend.style('opacity') === '0' || trend.attr('x1') === null) {
@@ -143,7 +138,7 @@ export default function ScatterPlot({ points, year, logScale, xMax, yMax, areaMa
     } else {
       trend.transition(transition).style('opacity', 0);
     }
-  }, [points, year, logScale, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel]);
+  }, [points, year, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel]);
 
   useEffect(() => { setHover(null); }, [year, focusKey]);
 
