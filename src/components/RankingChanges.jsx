@@ -156,6 +156,7 @@ export default function RankingChanges({ years, metric, setMetric }) {
   const [mode, setMode] = useState('abs');
   const [hover, setHover] = useState(null);
   const [pinned, setPinned] = useState([]);
+  const [openLists, setOpenLists] = useState({ down: true, up: true });
 
   const stageRef = useRef(null);
   const { width, height } = useSize(stageRef);
@@ -214,36 +215,49 @@ export default function RankingChanges({ years, metric, setMetric }) {
 
   const onLeave = () => setHover(null);
 
-  const renderList = (title, items, direction) => (
-    <section className={`changes-list ${direction}`} aria-label={title}>
-      <h2 style={{ color: CHANGE_COLORS[direction] }}>{title}</h2>
-      {items.length === 0
-        ? <p className="map-note">{t('changes.none')}</p>
-        : (
-          <ol className="rank-list" onMouseLeave={() => setHover(null)}>
-            {items.map((row, index) => (
-              <li key={row.code}>
-                <button
-                  className={pinned.includes(row.code) ? 'selected' : ''}
-                  aria-pressed={pinned.includes(row.code)}
-                  onClick={() => togglePin(row.code)}
-                  onMouseEnter={() => setHover(row.code)}
-                  onFocus={() => setHover(row.code)}
-                  onBlur={() => setHover(null)}
-                >
-                  <span className="rank-index">{index + 1}</span>
-                  <span className="rank-name">{row.name}<small>{compact(row.a)} → {compact(row.b)}</small></span>
-                  <span className="rank-value change-value" style={{ color: CHANGE_COLORS[direction] }}>
-                    {showDelta(row)}
-                    <small>{showSecondary(row)}</small>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        )}
-    </section>
-  );
+  const renderList = (title, items, direction) => {
+    const open = openLists[direction];
+    const id = `changes-list-${direction}`;
+    const toggle = () => setOpenLists((current) => ({ ...current, [direction]: !current[direction] }));
+    const color = CHANGE_COLORS[direction];
+    const pointsLeft = (direction === 'down') === open;
+    return (
+      <section className={`changes-list ${direction} ${open ? 'open' : 'closed'}`} aria-label={title}>
+        <button className="side-toggle" onClick={toggle} aria-expanded={open} aria-controls={id} title={t(open ? 'changes.hideList' : 'changes.showList', { title })} style={{ color }}>
+          <svg className="side-arrow" width="10" height="12" viewBox="0 0 10 12" aria-hidden="true" style={{ transform: pointsLeft ? 'scaleX(-1)' : undefined }}><path d="M3 1.5 7.5 6 3 10.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          <span className="side-title">{title}</span>
+          <span className="side-count">{items.length}</span>
+        </button>
+        <div className="changes-list-body" id={id} inert={!open}>
+          {items.length === 0
+            ? <p className="map-note">{t('changes.none')}</p>
+            : (
+              <ol className="rank-list" onMouseLeave={() => setHover(null)}>
+                {items.map((row, index) => (
+                  <li key={row.code}>
+                    <button
+                      className={pinned.includes(row.code) ? 'selected' : ''}
+                      aria-pressed={pinned.includes(row.code)}
+                      onClick={() => togglePin(row.code)}
+                      onMouseEnter={() => setHover(row.code)}
+                      onFocus={() => setHover(row.code)}
+                      onBlur={() => setHover(null)}
+                    >
+                      <span className="rank-index">{index + 1}</span>
+                      <span className="rank-name">{row.name}<small>{compact(row.a)} → {compact(row.b)}</small></span>
+                      <span className="rank-value change-value" style={{ color }}>
+                        {showDelta(row)}
+                        <small>{showSecondary(row)}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
+        </div>
+      </section>
+    );
+  };
 
   return (
     <main className="dashboard map-dashboard changes-dashboard" id="changes">
@@ -270,7 +284,7 @@ export default function RankingChanges({ years, metric, setMetric }) {
           </div>
         </div>
       </div>
-      <div className="changes-grid">
+      <div className={`changes-grid ${openLists.down ? '' : 'left-closed'} ${openLists.up ? '' : 'right-closed'}`}>
         {renderList(t('changes.topDecreases'), decreases, 'down')}
         <section className="map-stage changes-stage" ref={stageRef} aria-label={t('changes.aria')}>
           {ready && (
