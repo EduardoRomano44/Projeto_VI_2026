@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import githubLogo from './assets/github-logo.png';
 import MapExplorer from './components/MapExplorer.jsx';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
-import RankingChanges, { CHANGE_COLORS } from './components/RankingChanges.jsx';
+import RankingChanges from './components/RankingChanges.jsx';
+import { CHANGE_COLORS } from './components/slopeChart.js';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import { causes, coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
@@ -77,7 +78,7 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="topbar-brand" href="#inicio"><img src="/logo.png" alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
+        <a className="topbar-brand" href="#inicio"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
         <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">

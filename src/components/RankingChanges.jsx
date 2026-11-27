@@ -1,56 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { format, max, scaleLinear, scaleSqrt } from 'd3';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ascending as compareAsc, descending as compareDesc } from 'd3';
 import { aggregate, filterFires } from '../data/aggregate.js';
 import { getLoadedData } from '../data/loadData.js';
 import { useI18n } from '../i18n.jsx';
 import { METRICS } from './map/mapShared.js';
+import { CHANGE_COLORS, colorOf, compact, createSlopeChart, fmtPct, signOf } from './slopeChart.js';
 import './map/map.css';
 import './changes.css';
 
-export const CHANGE_COLORS = { up: '#d4452b', down: '#2f6fb5', flat: '#9a9a8a' };
-
 const LIST_SIZE = 8;
-const MARGIN = { top: 40, bottom: 46, side: 150 };
-const LABEL_GAP = 14;
-const compact = format('.3~s');
 
-const colorOf = (delta) => (delta > 0 ? CHANGE_COLORS.up : delta < 0 ? CHANGE_COLORS.down : CHANGE_COLORS.flat);
-const signOf = (value) => (value > 0 ? '+' : value < 0 ? '-' : '');
-const fmtPct = (pct) => (pct === null ? '-' : `${signOf(pct)}${Math.abs(pct * 100).toFixed(0)}%`);
+const CELL = 56;
 
-function spread(items, gap, min, maxY) {
-  const sorted = [...items].sort((a, b) => a.y - b.y).map((item) => ({ ...item }));
-  sorted.forEach((item, i) => { item.y = Math.max(item.y, i ? sorted[i - 1].y + gap : min); });
-  for (let i = sorted.length - 1; i >= 0; i -= 1) {
-    const limit = i === sorted.length - 1 ? maxY : sorted[i + 1].y - gap;
-    sorted[i].y = Math.min(sorted[i].y, limit);
-  }
-  return new Map(sorted.map((item) => [item.code, item.y]));
-}
-
-function useSize(ref) {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return undefined;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
-      setSize({ width, height });
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [ref]);
-  return size;
-}
-
-const CELL = 56; // px width of one year slot in the picker
-
-/** Year picker: the selected pair stays centred while the timeline slides beneath it (click, drag, wheel or arrow keys). */
 function YearRange({ years, yearB, onChange, label }) {
   const ascending = useMemo(() => [...years].reverse(), [years]);
   const count = ascending.length;
-  const committed = ascending.indexOf(yearB) - 1; // first year of the committed pair
-  // While dragging/scrolling only this local position moves; the chart updates once it settles.
+  const committed = ascending.indexOf(yearB) - 1;
   const [pending, setPending] = useState(null);
   const pendingRef = useRef(null);
   const timer = useRef(null);
@@ -158,8 +123,8 @@ export default function RankingChanges({ years, metric, setMetric }) {
   const [pinned, setPinned] = useState([]);
   const [openLists, setOpenLists] = useState({ down: true, up: true });
 
-  const stageRef = useRef(null);
-  const { width, height } = useSize(stageRef);
+  const hostRef = useRef(null);
+  const chartRef = useRef(null);
 
   const byDistrictA = useMemo(() => aggregate(filterFires(fires, { ano: yearA }), 'di'), [fires, yearA]);
   const byDistrictB = useMemo(() => aggregate(filterFires(fires, { ano: yearB }), 'di'), [fires, yearB]);
@@ -168,52 +133,37 @@ export default function RankingChanges({ years, metric, setMetric }) {
     const a = config.pick(byDistrictA.get(code));
     const b = config.pick(byDistrictB.get(code));
     const delta = b - a;
-    return { code, name, a, b, delta, pct: a > 0 ? delta / a : null };
+    return { code, name, a, b, delta, pct: a > 0 ? delta / a : b > 0 ? Infinity : null };
   }), [meta, config, byDistrictA, byDistrictB]);
 
-  const rankValue = (row) => (mode === 'abs' ? row.delta : row.pct);
+  const rankKey = mode === 'abs' ? 'delta' : 'pct';
   const increases = useMemo(
-    () => rows.filter((row) => (rankValue(row) ?? 0) > 0).sort((x, y) => rankValue(y) - rankValue(x)).slice(0, LIST_SIZE),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, mode],
+    () => rows.filter((row) => (row[rankKey] ?? 0) > 0).sort((x, y) => compareDesc(x[rankKey], y[rankKey]) || compareDesc(x.delta, y.delta)).slice(0, LIST_SIZE),
+    [rows, rankKey],
   );
   const decreases = useMemo(
-    () => rows.filter((row) => (rankValue(row) ?? 0) < 0).sort((x, y) => rankValue(x) - rankValue(y)).slice(0, LIST_SIZE),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rows, mode],
+    () => rows.filter((row) => (row[rankKey] ?? 0) < 0).sort((x, y) => compareAsc(x[rankKey], y[rankKey]) || compareAsc(x.delta, y.delta)).slice(0, LIST_SIZE),
+    [rows, rankKey],
   );
 
-  const togglePin = (code) => setPinned((current) => (current.includes(code) ? current.filter((item) => item !== code) : [...current, code]));
+  const togglePin = useCallback((code) => setPinned((current) => (current.includes(code) ? current.filter((item) => item !== code) : [...current, code])), []);
   const clearPins = () => setPinned([]);
 
   const showDelta = (row) => (mode === 'abs'
     ? `${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`
-    : fmtPct(row.pct));
-  const showSecondary = (row) => (mode === 'abs' ? fmtPct(row.pct) : `${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`);
+    : fmtPct(row.pct, t('changes.new')));
+  const showSecondary = (row) => (mode === 'abs' ? fmtPct(row.pct, t('changes.new')) : `${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`);
 
-  // ---- chart geometry ----
-  const innerHeight = height - MARGIN.top - MARGIN.bottom;
-  const xA = MARGIN.side;
-  const xB = width - MARGIN.side;
-  const ready = width > 0 && height > 0 && xB - xA > 60;
-  const top = max(rows, (row) => Math.max(row.a, row.b)) || 1;
-  const y = scaleLinear().domain([0, top]).range([height - MARGIN.bottom, MARGIN.top]);
-  const strength = scaleSqrt()
-    .domain([0, max(rows, (row) => Math.abs(rankValue(row) ?? 0)) || 1])
-    .range([0, 1]);
-  const leftY = ready ? spread(rows.map((row) => ({ code: row.code, y: y(row.a) })), LABEL_GAP, MARGIN.top, height - MARGIN.bottom) : new Map();
-  const rightY = ready ? spread(rows.map((row) => ({ code: row.code, y: y(row.b) })), LABEL_GAP, MARGIN.top, height - MARGIN.bottom) : new Map();
+  useEffect(() => {
+    chartRef.current = createSlopeChart(hostRef.current);
+    return () => chartRef.current.destroy();
+  }, []);
 
-  const activeRows = rows.filter((row) => hover === row.code || pinned.includes(row.code));
-  const badgeText = (row) => (mode === 'abs' ? `${signOf(row.delta)}${compact(Math.abs(row.delta))}` : fmtPct(row.pct));
-  const badgeY = ready
-    ? spread(activeRows.map((row) => ({ code: row.code, y: (y(row.a) + y(row.b)) / 2 })), 22, MARGIN.top + 11, height - MARGIN.bottom - 11)
-    : new Map();
-  const focusing = hover !== null || pinned.length > 0;
-  const isActive = (code) => hover === code || pinned.includes(code);
-  const drawOrder = [...rows].sort((p, q) => Number(isActive(p.code)) - Number(isActive(q.code)));
-
-  const onLeave = () => setHover(null);
+  const chartLabel = t('changes.aria');
+  const newLabel = t('changes.new');
+  useEffect(() => {
+    chartRef.current.update({ rows, yearA, yearB, rankKey, hover, pinned, label: chartLabel, newLabel, onHover: setHover, onToggle: togglePin });
+  }, [rows, yearA, yearB, rankKey, hover, pinned, chartLabel, newLabel, togglePin]);
 
   const renderList = (title, items, direction) => {
     const open = openLists[direction];
@@ -286,55 +236,8 @@ export default function RankingChanges({ years, metric, setMetric }) {
       </div>
       <div className={`changes-grid ${openLists.down ? '' : 'left-closed'} ${openLists.up ? '' : 'right-closed'}`}>
         {renderList(t('changes.topDecreases'), decreases, 'down')}
-        <section className="map-stage changes-stage" ref={stageRef} aria-label={t('changes.aria')}>
-          {ready && (
-            <svg className="slope-svg" width={width} height={height} role="img" aria-label={t('changes.aria')}>
-              {[[xA, yearA], [xB, yearB]].map(([x, year]) => (
-                <g key={year + String(x)}>
-                  <line className="slope-axis" x1={x} x2={x} y1={MARGIN.top - 8} y2={height - MARGIN.bottom + 8} />
-                  <text className="slope-year" x={x} y={MARGIN.top - 18} textAnchor="middle">{year}</text>
-                </g>
-              ))}
-              {drawOrder.map((row) => {
-                const active = isActive(row.code);
-                const dim = focusing && !active;
-                const color = colorOf(row.delta);
-                const power = strength(Math.abs(rankValue(row) ?? 0));
-                const widthPx = active ? Math.max(3.5, 1.5 + power * 3.5) : 1.5 + power * 3.5;
-                const opacity = dim ? 0.08 : active ? 1 : 0.3 + power * 0.6;
-                const y1 = y(row.a);
-                const y2 = y(row.b);
-                return (
-                  <g key={row.code} className={`slope ${active ? 'active' : ''} ${dim ? 'dim' : ''}`}>
-                    <line x1={xA} y1={y1} x2={xB} y2={y2} stroke={color} strokeWidth={widthPx} strokeLinecap="round" opacity={opacity} />
-                    <circle cx={xA} cy={y1} r={active ? 5 : 3} fill={color} opacity={opacity} />
-                    <circle cx={xB} cy={y2} r={active ? 5 : 3} fill={color} opacity={opacity} />
-                    <line className="slope-hit" x1={xA} y1={y1} x2={xB} y2={y2} onMouseEnter={() => setHover(row.code)} onMouseLeave={onLeave} onClick={() => togglePin(row.code)} />
-                    <g className="slope-label" opacity={dim ? 0.2 : 1} fontWeight={active ? 700 : 400} onMouseEnter={() => setHover(row.code)} onMouseLeave={onLeave} onClick={() => togglePin(row.code)}>
-                      <text x={xA - 12} y={leftY.get(row.code)} dy=".32em" textAnchor="end">{row.name} <tspan className="slope-num">{compact(row.a)}</tspan></text>
-                      <text x={xB + 12} y={rightY.get(row.code)} dy=".32em" textAnchor="start">
-                        <tspan className="slope-num">{compact(row.b)}</tspan> {row.name}
-                      </text>
-                    </g>
-                  </g>
-                );
-              })}
-              <g className="slope-badges" pointerEvents="none">
-                {activeRows.map((row) => {
-                  const text = badgeText(row);
-                  const w = text.length * 7.5 + 16;
-                  const cx = (xA + xB) / 2;
-                  const cy = badgeY.get(row.code);
-                  return (
-                    <g key={row.code} transform={`translate(${cx}, ${cy})`}>
-                      <rect x={-w / 2} y={-10} width={w} height={20} rx={10} fill="#fffdf7" stroke={colorOf(row.delta)} strokeWidth={1.5} />
-                      <text textAnchor="middle" dy=".34em" fill={colorOf(row.delta)}>{text}</text>
-                    </g>
-                  );
-                })}
-              </g>
-            </svg>
-          )}
+        <section className="map-stage changes-stage" aria-label={t('changes.aria')}>
+          <div className="slope-host" ref={hostRef} />
           <div className="pin-bar">
             {pinned.length === 0
               ? <span className="map-note">{t('changes.pinHint')}</span>
