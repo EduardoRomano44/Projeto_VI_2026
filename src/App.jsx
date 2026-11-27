@@ -156,6 +156,12 @@ export default function App() {
   };
 
   return (
+    <>
+    <div className="desktop-only" role="alert">
+      <img src={`${import.meta.env.BASE_URL}logo.png`} alt="" />
+      <h1>{t('app.desktopOnly')}</h1>
+      <p>{t('app.desktopOnlyHint')}</p>
+    </div>
     <div className="app-shell">
       <header className="topbar">
         <a className="topbar-brand" href="#inicio"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
@@ -174,5 +180,6 @@ export default function App() {
         </div>
       </div>
     </div>
+    </>
   );
 }

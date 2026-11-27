@@ -55,7 +55,7 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
           ))}
         </div>
       )}
-      <p className="sidebar-credit">{t('sidebar.credit')}</p>
+      <a className="sidebar-credit" href="https://www.icnf.pt/" target="_blank" rel="noopener noreferrer" title={t('sidebar.creditTitle')}>{t('sidebar.credit')} <span aria-hidden="true">↗</span></a>
     </aside>
   );
 }

@@ -59,7 +59,17 @@ nav a { display: flex; align-items: center; gap: 10px; min-height: 34px; padding
 .sidebar-legend { display: grid; flex: 1; align-content: start; gap: 12px; min-height: 0; margin: 0 10px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 .legend-item { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 .legend-swatch { display: inline-block; width: 16px; height: 16px; border: 1px solid var(--line); }
-.sidebar-credit { margin: auto 10px 0; color: var(--muted-2); font-size: 13px; letter-spacing: .12em; white-space: nowrap; }
+.sidebar-credit { align-self: flex-start; margin: auto 10px 0; color: var(--muted-2); font-size: 13px; letter-spacing: .12em; text-decoration: none; white-space: nowrap; transition: color .15s ease; }
+.sidebar-credit:hover { color: var(--moss-700); text-decoration: underline; text-underline-offset: 3px; }
+.desktop-only { display: none; }
+/* Phones (portrait, or landscape with a short touch screen) get a notice instead of the dashboard. */
+@media (max-width: 720px), (pointer: coarse) and (max-height: 500px) {
+  .desktop-only { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; background: var(--beige-100); text-align: center; }
+  .desktop-only img { width: 56px; height: 56px; object-fit: contain; }
+  .desktop-only h1 { font-size: 20px; white-space: normal; }
+  .desktop-only p { max-width: 320px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
+  .app-shell { display: none; }
+}
 .main-content { min-width: 0; margin-left: var(--sidebar-w); }
 .topbar { position: fixed; z-index: 10; top: 0; right: 0; left: 0; display: flex; justify-content: space-between; align-items: center; height: var(--topbar-h); padding: 0 32px; border-bottom: 3px solid var(--moss-700); background: var(--beige-50); }
 .topbar-links { display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: 16px; }
@@ -179,7 +189,6 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .scatter-tooltip-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
 
 @media (max-width: 720px) {
-  .app-shell { display: block; }
   .workspace { display: block; }
   .workspace { padding-top: 52px; }
   .sidebar { position: static; width: auto; min-height: auto; padding: 15px 18px; border-right: 0; border-bottom: 1px solid var(--line); }
