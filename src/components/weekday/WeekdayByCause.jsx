@@ -52,18 +52,17 @@ export default function WeekdayByCause({ years, filters, setFilters, onViewMap }
   );
 
   return (
-    <main className="dashboard analysis-dashboard weekday-dashboard" id="weekday">
+    <main className="dashboard map-dashboard weekday-dashboard" id="weekday">
       <div className="chart-heading">
-        <p className="section-kicker">{t('nav.weekday')}</p>
         <h1>{t('weekday.causes.title')}</h1>
       </div>
       <div className="analysis-top">
         <WeekdayFilters years={years} filters={filters} setFilters={setFilters} />
-      </div>
-      <section className="weekday-results">
         {selected && (
           <button type="button" className="analysis-view-fire" onClick={() => onViewMap({ year: filters.year, district: filters.district, cause: [ALL, ...causes].find((cause) => cause.key === selected.cause).tipo })}>{t('weekday.viewOnMap')} →</button>
         )}
+      </div>
+      <section className="weekday-results">
         <div className="weekday-multiples">
           {panels.map(({ cause, n, data }) => {
             const title = cause.tipo === null ? t('weekday.allCauses') : t(`series.${cause.key}`);
@@ -74,8 +73,8 @@ export default function WeekdayByCause({ years, filters, setFilters, onViewMap }
                   <strong>{title}</strong>
                   <em>{t('weekday.fires', { n: fmtCount(n) })}</em>
                 </header>
-                <IndexBars data={data} labels={labels} color={cause.color} spread={indexSpread(data.map((item) => item.index))} width={360} height={210} compact noDataLabel="—" ariaLabel={title} renderTooltip={tooltipFor(title)} selected={selected?.cause === cause.key ? selected.weekday : null} onSelect={(weekday) => toggleBar(cause.key, weekday)} />
-                {n < SMALL_SAMPLE && <p className="weekday-warning">{t('weekday.smallSample')}</p>}
+                <IndexBars data={data} labels={labels} color={cause.color} spread={indexSpread(data.map((item) => item.index))} width={360} height={210} fill compact noDataLabel="—" ariaLabel={title} renderTooltip={tooltipFor(title)} selected={selected?.cause === cause.key ? selected.weekday : null} onSelect={(weekday) => toggleBar(cause.key, weekday)} />
+                <p className="weekday-warning">{n < SMALL_SAMPLE ? t('weekday.smallSample') : ''}</p>
               </article>
             );
           })}

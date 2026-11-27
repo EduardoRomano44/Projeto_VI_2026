@@ -88,7 +88,6 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
   return (
     <main className="dashboard map-dashboard" id="map">
       <div className="chart-heading">
-        <p className="section-kicker">{t('nav.map')}</p>
         <h1>{t('map.title')}</h1>
       </div>
       <div className="map-grid">

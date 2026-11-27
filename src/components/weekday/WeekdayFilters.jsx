@@ -2,6 +2,7 @@ import { format } from 'd3';
 import { getLoadedData } from '../../data/loadData.js';
 import { fmtArea, fmtCount } from '../map/mapShared.js';
 import { useI18n } from '../../i18n.jsx';
+import ToggleChip from '../ToggleChip.jsx';
 
 const METRICS = ['count', 'area'];
 const fmtRate = format(',.2f');
@@ -16,22 +17,22 @@ export default function WeekdayFilters({ years, filters, setFilters }) {
 
   return (
     <div className="analysis-controls">
-      <div className="button-control">
+      <div className="filter">
         <span>{t('weekday.metric')}</span>
-        <div className="toggle-buttons">
+        <div className="toggle-buttons" role="group" aria-label={t('weekday.metric')}>
           {METRICS.map((metric) => (
             <button key={metric} className={filters.metric === metric ? 'selected' : ''} onClick={() => update('metric', metric)}>{t(`weekday.metric.${metric}`)}</button>
           ))}
         </div>
       </div>
-      <label>
+      <label className="filter">
         <span>{t('stat.year')}</span>
         <select value={filters.year ?? ''} onChange={(event) => update('year', event.target.value ? Number(event.target.value) : null)}>
           <option value="">{t('weekday.allYears')}</option>
           {[...years].sort((a, b) => a - b).map((year) => <option key={year} value={year}>{year}</option>)}
         </select>
       </label>
-      <label>
+      <label className="filter">
         <span>{t('analysis.district')}</span>
         <select value={filters.district ?? ''} onChange={(event) => update('district', event.target.value || null)}>
           <option value="">{t('map.allDistricts')}</option>
@@ -39,10 +40,7 @@ export default function WeekdayFilters({ years, filters, setFilters }) {
         </select>
       </label>
       {filters.metric === 'count' && (
-        <label className="checkbox-control">
-          <input type="checkbox" checked={filters.largeOnly} onChange={(event) => update('largeOnly', event.target.checked)} />
-          <span>{t('weekday.largeOnly')}</span>
-        </label>
+        <ToggleChip checked={filters.largeOnly} onChange={(value) => update('largeOnly', value)} label={t('weekday.largeOnly')} />
       )}
     </div>
   );

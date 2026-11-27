@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { scaleBand, scaleLinear } from 'd3';
+import useElementSize from '../useElementSize.js';
 
 export const fmtIndexDiff = (index) => {
   if (index === null || index === undefined) return '-';
@@ -10,9 +11,13 @@ export const fmtIndexDiff = (index) => {
 // Half-range of the y axis around 100, rounded up to tens so small multiples can share it.
 export const indexSpread = (values) => Math.max(10, Math.ceil(Math.max(0, ...values.filter((value) => value !== null).map((value) => Math.abs(value - 100))) / 10) * 10);
 
-export default function IndexBars({ data, labels, color, spread, width = 760, height = 380, compact = false, noDataLabel = '-', ariaLabel, renderTooltip, selected = null, onSelect }) {
+// With `fill`, the chart is drawn at the measured size of its container instead of width × height.
+export default function IndexBars({ data, labels, color, spread, width: baseWidth = 760, height: baseHeight = 380, fill = false, compact = false, noDataLabel = '-', ariaLabel, renderTooltip, selected = null, onSelect }) {
   const wrapRef = useRef(null);
   const [hover, setHover] = useState(null);
+  const measured = useElementSize(wrapRef, fill);
+  const width = fill && measured.width ? measured.width : baseWidth;
+  const height = fill && measured.height ? measured.height : baseHeight;
   const margin = compact ? { top: 12, right: 6, bottom: 26, left: 36 } : { top: 24, right: 16, bottom: 36, left: 52 };
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
@@ -32,7 +37,7 @@ export default function IndexBars({ data, labels, color, spread, width = 760, he
   const flip = hover && hover.x > (wrapRef.current?.clientWidth ?? 0) / 2;
 
   return (
-    <div className="weekday-chart" ref={wrapRef}>
+    <div className={`weekday-chart ${fill ? 'fill' : ''}`} ref={wrapRef}>
       <svg className={`weekday-bars ${compact ? 'compact' : ''}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel}>
         <g transform={`translate(${margin.left},${margin.top})`}>
           <rect className="weekday-weekend" x={weekendX} width={innerW - weekendX} y={0} height={innerH} />

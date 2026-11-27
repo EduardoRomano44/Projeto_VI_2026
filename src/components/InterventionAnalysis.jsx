@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { max, schemeDark2, schemeTableau10 } from 'd3';
 import ScatterPlot from './ScatterPlot.jsx';
-import YearSlider from './YearSlider.jsx';
+import YearRange from './YearRange.jsx';
 import { aggregate, causes, coverages, filterFires } from '../data/aggregate.js';
 import { getLoadedData } from '../data/loadData.js';
 import { causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './map/mapShared.js';
@@ -23,11 +23,10 @@ export function getCategories(colorBy, t) {
 
 export const categoryKey = (colorBy, fire) => (colorBy === 'cause' ? fire.causa_tipo ?? UNKNOWN_CAUSE : fire.di);
 
-export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, focusKey, setFocusKey, districtFilter, setDistrictFilter, categories, onViewFire }) {
+export default function InterventionAnalysis({ year, setYear, years, colorBy, setColorBy, pins, setPins, categories, onViewFire }) {
   const { t, locale } = useI18n();
   const { meta, fires } = getLoadedData();
   const [selectedId, setSelectedId] = useState(null);
-  const selectedDistrict = colorBy === 'district' ? focusKey : districtFilter;
 
   const names = useMemo(() => new Map(meta.distritos.map((item) => [item.code, item.name])), [meta]);
   const muniNames = useMemo(() => new Map(meta.concelhos.map((item) => [item.code, item.name])), [meta]);
@@ -42,66 +41,43 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
   }, [fires]);
 
   const yearFires = useMemo(() => filterFires(fires, { ano: year }), [fires, year]);
+  // Pinned causes and pinned districts both filter, whichever colouring is active.
   const points = useMemo(
-    () => yearFires.filter((fire) => hasTimes(fire) && (colorBy === 'district' || districtFilter === null || fire.di === districtFilter)),
-    [yearFires, colorBy, districtFilter],
+    () => yearFires.filter((fire) => hasTimes(fire)
+      && (pins.district.length === 0 || pins.district.includes(categoryKey('district', fire)))
+      && (pins.cause.length === 0 || pins.cause.includes(categoryKey('cause', fire)))),
+    [yearFires, pins],
   );
 
   const categoryOf = useCallback((fire) => categoryKey(colorBy, fire), [colorBy]);
   const colors = useMemo(() => new Map(categories.map((item) => [item.key, item.color])), [categories]);
   const colorOf = useCallback((fire) => colors.get(categoryKey(colorBy, fire)) ?? '#9e9e9e', [colors, colorBy]);
 
-  const visible = useMemo(() => (focusKey === null ? points : points.filter((fire) => categoryOf(fire) === focusKey)), [points, focusKey, categoryOf]);
-  const summary = useMemo(() => aggregate(visible), [visible]);
-  const selectedFire = focusKey === null ? null : visible.find((fire) => fire.id === selectedId) ?? null;
+  const summary = useMemo(() => aggregate(points), [points]);
+  const selectedFire = points.find((fire) => fire.id === selectedId) ?? null;
 
   useEffect(() => {
     if (selectedId !== null && !selectedFire) setSelectedId(null);
   }, [selectedId, selectedFire]);
-  const focusLabel = categories.find((item) => item.key === focusKey)?.label;
-  const scopeName = [focusLabel, colorBy === 'cause' ? names.get(districtFilter) : null].filter(Boolean).join(' · ') || 'Portugal';
+  const pinCategories = useMemo(() => ({ cause: getCategories('cause', t), district: getCategories('district', t) }), [t]);
+  const pinned = ['district', 'cause'].flatMap((kind) => pins[kind].map((key) => ({ kind, ...pinCategories[kind].find((item) => item.key === key) })));
+  const scopeOf = (kind, countKey) => {
+    const list = pinned.filter((item) => item.kind === kind);
+    if (list.length === 0) return null;
+    return list.length === 1 ? list[0].label : t(countKey, { n: list.length });
+  };
+  const scopeName = [scopeOf('district', 'analysis.nDistricts'), scopeOf('cause', 'analysis.nCauses')].filter(Boolean).join(' · ') || 'Portugal';
   const scopeLabel = `${scopeName} · ${year}`;
 
-  const changeYear = (value) => {
-    setYear(value);
-    if (colorBy === 'cause') setFocusKey(null);
-  };
-  const changeColorBy = (value) => {
-    if (value === colorBy) return;
-    if (value === 'district') {
-      setFocusKey(districtFilter);
-    } else {
-      setDistrictFilter(focusKey);
-      setFocusKey(null);
-    }
-    setColorBy(value);
-  };
-  const changeDistrict = (code) => {
-    if (colorBy === 'district') setFocusKey(code);
-    else setDistrictFilter(code);
-  };
-  const clearSelection = () => {
-    setSelectedId(null);
-    setFocusKey(null);
-  };
-  const clickPoint = (fire) => {
-    if (fire.id === selectedId) {
-      clearSelection();
-      return;
-    }
-    setSelectedId(fire.id);
-    setFocusKey(categoryOf(fire));
-  };
+  const unpin = (kind, key) => setPins((current) => ({ ...current, [kind]: current[kind].filter((item) => item !== key) }));
+  const clearSelection = () => setSelectedId(null);
+  const clickPoint = (fire) => setSelectedId(fire.id === selectedId ? null : fire.id);
 
   useEffect(() => {
-    const onKey = (event) => {
-      if (event.key !== 'Escape') return;
-      setSelectedId(null);
-      setFocusKey(null);
-    };
+    const onKey = (event) => { if (event.key === 'Escape') setSelectedId(null); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [setFocusKey]);
+  }, []);
 
   const renderTooltip = (fire) => {
     const cause = fire.causa_tipo ?? UNKNOWN_CAUSE;
@@ -136,27 +112,22 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
   };
 
   return (
-    <main className="dashboard analysis-dashboard" id="analysis">
+    <main className="dashboard map-dashboard analysis-dashboard" id="analysis">
       <div className="chart-heading">
-        <p className="section-kicker">{t('nav.analysis')}</p>
         <h1>{t('analysis.title')}</h1>
       </div>
       <div className="analysis-top">
         <div className="analysis-controls">
-          <div className="button-control">
+          <div className="filter">
             <span>{t('analysis.colorBy')}</span>
-            <div className="toggle-buttons">
-              <button className={colorBy === 'cause' ? 'selected' : ''} onClick={() => changeColorBy('cause')}>{t('analysis.cause')}</button>
-              <button className={colorBy === 'district' ? 'selected' : ''} onClick={() => changeColorBy('district')}>{t('analysis.district')}</button>
+            <div className="toggle-buttons" role="group" aria-label={t('analysis.colorBy')}>
+              <button className={colorBy === 'cause' ? 'selected' : ''} onClick={() => setColorBy('cause')}>{t('analysis.cause')}</button>
+              <button className={colorBy === 'district' ? 'selected' : ''} onClick={() => setColorBy('district')}>{t('analysis.district')}</button>
             </div>
           </div>
-          <label>
-            <span>{t('analysis.district')}</span>
-            <select value={selectedDistrict ?? ''} onChange={(event) => changeDistrict(event.target.value || null)}>
-              <option value="">{t('map.allDistricts')}</option>
-              {meta.distritos.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-            </select>
-          </label>
+        </div>
+        <div className="filter analysis-year"><span>{t('stat.year')}</span>
+          <YearRange years={years} value={year} onChange={setYear} label={t('stat.year')} span={1} />
         </div>
         <div className="stat-grid analysis-stats">
           <div className="stat-card"><span>{t('stat.totalFires')}</span><strong>{fmtCount(summary.n)}</strong><em>{scopeLabel}</em></div>
@@ -173,7 +144,7 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           areaMax={domains.areaMax}
           colorOf={colorOf}
           categoryOf={categoryOf}
-          focusKey={focusKey}
+          focusKey={null}
           selectedId={selectedFire?.id ?? null}
           onPointClick={clickPoint}
           onBackgroundClick={clearSelection}
@@ -183,8 +154,22 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           renderTooltip={renderTooltip}
         />
         {selectedFire && <button type="button" className="analysis-view-fire" onClick={() => onViewFire(selectedFire)}>{t('analysis.viewFire')} →</button>}
+        <div className="pin-bar">
+          {pinned.length === 0
+            ? <span className="map-note">{t('analysis.pinHint')}</span>
+            : (
+              <>
+                <span className="pin-label">{t('changes.pinned')}</span>
+                {pinned.map((item) => (
+                  <button key={`${item.kind}-${item.key}`} className="pin-chip" style={{ borderColor: item.color }} onClick={() => unpin(item.kind, item.key)} aria-label={t('changes.unpin', { name: item.label })}>
+                    {item.label} <span aria-hidden="true">×</span>
+                  </button>
+                ))}
+                <button className="pin-clear" onClick={() => setPins({ cause: [], district: [] })}>{t('changes.clearPins')}</button>
+              </>
+            )}
+        </div>
       </section>
-      <YearSlider year={year} years={years} onChange={changeYear} ariaLabel={t('stat.year')} />
     </main>
   );
 }

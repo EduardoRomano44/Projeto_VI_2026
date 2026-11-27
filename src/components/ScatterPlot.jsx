@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { axisBottom, axisLeft, format, pointer, scaleSqrt, scaleSymlog, select } from 'd3';
+import useElementSize from './useElementSize.js';
 
-const WIDTH = 900;
-const HEIGHT = 540;
 const MARGIN = { top: 20, right: 24, bottom: 56, left: 72 };
-const INNER_W = WIDTH - MARGIN.left - MARGIN.right;
-const INNER_H = HEIGHT - MARGIN.top - MARGIN.bottom;
 const DURATION = 650;
 const MIN_RADIUS = 3.5;
 const MAX_RADIUS = 28;
@@ -38,11 +35,16 @@ export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf
   const svgRef = useRef(null);
   const wrapRef = useRef(null);
   const firstRender = useRef(true);
+  const lastSize = useRef(null);
+  const { width, height } = useElementSize(wrapRef);
   const [hover, setHover] = useState(null);
   const callbacks = useRef({});
   callbacks.current = { onPointClick, onBackgroundClick };
 
   useEffect(() => {
+    if (!width || !height) return;
+    const innerW = width - MARGIN.left - MARGIN.right;
+    const innerH = height - MARGIN.top - MARGIN.bottom;
     const svg = select(svgRef.current);
     const root = svg.select('g.plot-root').empty()
       ? svg.append('g').attr('class', 'plot-root').attr('transform', `translate(${MARGIN.left},${MARGIN.top})`)
@@ -53,32 +55,35 @@ export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf
       return existing.empty() ? root.append(tag).attr('class', name) : existing;
     };
 
-    const background = layer('scatter-background', 'rect').attr('width', INNER_W).attr('height', INNER_H);
-    const yearText = layer('scatter-year', 'text').attr('x', INNER_W / 2).attr('y', INNER_H / 2).attr('dy', '0.35em').attr('text-anchor', 'middle');
-    const gridX = layer('grid scatter-grid-x').attr('transform', `translate(0,${INNER_H})`);
+    const background = layer('scatter-background', 'rect').attr('width', innerW).attr('height', innerH);
+    const yearText = layer('scatter-year', 'text').attr('x', innerW / 2).attr('y', innerH / 2).attr('dy', '0.35em').attr('text-anchor', 'middle');
+    const gridX = layer('grid scatter-grid-x').attr('transform', `translate(0,${innerH})`);
     const gridY = layer('grid scatter-grid-y');
-    const axisX = layer('axis scatter-axis-x').attr('transform', `translate(0,${INNER_H})`);
+    const axisX = layer('axis scatter-axis-x').attr('transform', `translate(0,${innerH})`);
     const axisY = layer('axis scatter-axis-y');
-    const labelX = layer('scatter-label scatter-label-x', 'text').attr('x', INNER_W / 2).attr('y', INNER_H + 46).attr('text-anchor', 'middle');
-    const labelY = layer('scatter-label scatter-label-y', 'text').attr('transform', `translate(${-56},${INNER_H / 2}) rotate(-90)`).attr('text-anchor', 'middle');
+    const labelX = layer('scatter-label scatter-label-x', 'text').attr('x', innerW / 2).attr('y', innerH + 46).attr('text-anchor', 'middle');
+    const labelY = layer('scatter-label scatter-label-y', 'text').attr('transform', `translate(${-56},${innerH / 2}) rotate(-90)`).attr('text-anchor', 'middle');
     const dots = layer('scatter-points');
     const trend = layer('scatter-trend', 'line').attr('clip-path', 'url(#scatter-clip)');
-    if (svg.select('#scatter-clip').empty()) {
-      svg.append('defs').append('clipPath').attr('id', 'scatter-clip').append('rect').attr('width', INNER_W).attr('height', INNER_H);
-    }
+    if (svg.select('#scatter-clip').empty()) svg.append('defs').append('clipPath').attr('id', 'scatter-clip').append('rect');
+    svg.select('#scatter-clip rect').attr('width', innerW).attr('height', innerH);
+    yearText.style('font-size', `${Math.round(innerH * 0.3)}px`);
 
-    const transition = svg.transition().duration(firstRender.current ? 0 : DURATION);
+    // Resizing redraws immediately; only data changes animate.
+    const resized = lastSize.current !== null && (lastSize.current.width !== width || lastSize.current.height !== height);
+    lastSize.current = { width, height };
+    const transition = svg.transition().duration(firstRender.current || resized ? 0 : DURATION);
     firstRender.current = false;
 
-    const x = makeScale(xMax, [0, INNER_W]);
-    const y = makeScale(yMax, [INNER_H, 0]);
+    const x = makeScale(xMax, [0, innerW]);
+    const y = makeScale(yMax, [innerH, 0]);
     const r = scaleSqrt().domain([0, areaMax]).range([MIN_RADIUS, MAX_RADIUS]);
     const radius = (fire) => r(fire.area_ha ?? 0);
     const xTicks = ticksFor(x);
     const yTicks = ticksFor(y);
 
-    gridX.transition(transition).call(axisBottom(x).tickValues(xTicks).tickSize(-INNER_H).tickFormat(''));
-    gridY.transition(transition).call(axisLeft(y).tickValues(yTicks).tickSize(-INNER_W).tickFormat(''));
+    gridX.transition(transition).call(axisBottom(x).tickValues(xTicks).tickSize(-innerH).tickFormat(''));
+    gridY.transition(transition).call(axisLeft(y).tickValues(yTicks).tickSize(-innerW).tickFormat(''));
     axisX.transition(transition).call(axisBottom(x).tickValues(xTicks).tickSize(0).tickPadding(10).tickFormat(fmtTick));
     axisY.transition(transition).call(axisLeft(y).tickValues(yTicks).tickSize(0).tickPadding(10).tickFormat(fmtTick));
     labelX.text(xLabel);
@@ -138,7 +143,7 @@ export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf
     } else {
       trend.transition(transition).style('opacity', 0);
     }
-  }, [points, year, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel]);
+  }, [points, year, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel, width, height]);
 
   useEffect(() => { setHover(null); }, [year, focusKey]);
 
@@ -146,7 +151,7 @@ export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf
 
   return (
     <div className="scatter-wrap" ref={wrapRef}>
-      <svg ref={svgRef} className="scatter-plot" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={ariaLabel} />
+      <svg ref={svgRef} className="scatter-plot" width={width} height={height} viewBox={`0 0 ${width || 1} ${height || 1}`} role="img" aria-label={ariaLabel} />
       {hover && (
         <div className="scatter-tooltip" style={{ left: hover.x, top: hover.y, transform: `translate(${flip ? 'calc(-100% - 14px)' : '14px'}, -50%)` }}>
           {renderTooltip(hover.fire)}

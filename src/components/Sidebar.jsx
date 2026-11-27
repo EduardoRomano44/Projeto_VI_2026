@@ -4,7 +4,7 @@ import changesIcon from '../assets/sidebar/changes-logo.png';
 import interventionIcon from '../assets/sidebar/intervention-logo.png';
 import { useI18n } from '../i18n.jsx';
 
-export default function Sidebar({ view, setView, chartType, rankingsOpen, setChartType, setRankingsOpen, legend, legendFocus, onLegendClick, compactLegend }) {
+export default function Sidebar({ view, setView, chartType, rankingsOpen, setChartType, setRankingsOpen, legend, legendPinned = [], onLegendClick, compactLegend }) {
   const { t } = useI18n();
   return (
     <aside className="sidebar">
@@ -36,12 +36,17 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
       )}
       {view === 'analysis' && (
         <div className={`sidebar-legend ${compactLegend ? 'compact' : ''}`}>
+          <p className="legend-hint" id="legend-hint">
+            <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 1.5v8.2L3.3 8.1a1.2 1.2 0 0 0-1.8 1.6L5.4 14h6.1l1.4-5.5a1.3 1.3 0 0 0-1-1.6L8 6.3V1.5a1.5 1.5 0 0 0-3 0Z" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinejoin="round" /></svg>
+            {t(legendPinned.length > 0 ? 'legend.removeHint' : 'legend.filterHint')}
+          </p>
           {legend.map((item) => (
             <button
               type="button"
-              className={`legend-item legend-button ${legendFocus !== null && legendFocus !== item.key ? 'dimmed' : ''}`}
+              className={`legend-item legend-button ${legendPinned.length > 0 && !legendPinned.includes(item.key) ? 'dimmed' : ''}`}
               key={item.key}
-              aria-pressed={legendFocus === item.key}
+              aria-pressed={legendPinned.includes(item.key)}
+              aria-describedby="legend-hint"
               onClick={() => onLegendClick(item.key)}
             >
               <span className="legend-swatch" style={{ backgroundColor: item.color }} />
