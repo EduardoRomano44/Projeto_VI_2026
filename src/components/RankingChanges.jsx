@@ -4,112 +4,12 @@ import { aggregate, filterFires } from '../data/aggregate.js';
 import { getLoadedData } from '../data/loadData.js';
 import { useI18n } from '../i18n.jsx';
 import { METRICS } from './map/mapShared.js';
+import YearRange from './YearRange.jsx';
 import { CHANGE_COLORS, colorOf, compact, createSlopeChart, fmtPct, signOf } from './slopeChart.js';
 import './map/map.css';
 import './changes.css';
 
 const LIST_SIZE = 8;
-
-const CELL = 56;
-
-function YearRange({ years, yearB, onChange, label }) {
-  const ascending = useMemo(() => [...years].reverse(), [years]);
-  const count = ascending.length;
-  const committed = ascending.indexOf(yearB) - 1;
-  const [pending, setPending] = useState(null);
-  const pendingRef = useRef(null);
-  const timer = useRef(null);
-  const index = pending ?? committed;
-  const [dragging, setDragging] = useState(false);
-  const drag = useRef(null);
-  const lastWheel = useRef(0);
-
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const clamp = (i) => Math.min(count - 2, Math.max(0, i));
-  const commit = (i) => {
-    clearTimeout(timer.current);
-    pendingRef.current = null;
-    setPending(null);
-    onChange(ascending[clamp(i) + 1]);
-  };
-  const stage = (i, delay) => {
-    const target = clamp(i);
-    pendingRef.current = target;
-    setPending(target);
-    clearTimeout(timer.current);
-    if (delay !== undefined) timer.current = setTimeout(() => commit(target), delay);
-  };
-  const select = (i) => stage(i, 220);
-  const onKeyDown = (event) => {
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') select(index - 1);
-    else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') select(index + 1);
-    else if (event.key === 'Home') select(0);
-    else if (event.key === 'End') select(count - 2);
-    else return;
-    event.preventDefault();
-  };
-  const onPointerDown = (event) => {
-    event.currentTarget.setPointerCapture(event.pointerId);
-    drag.current = { x: event.clientX, start: index, moved: false };
-    setDragging(true);
-  };
-  const onPointerMove = (event) => {
-    const state = drag.current;
-    if (!state) return;
-    const dx = event.clientX - state.x;
-    if (Math.abs(dx) > 4) state.moved = true;
-    if (state.moved) stage(state.start - Math.round(dx / CELL));
-  };
-  const onPointerUp = (event) => {
-    const state = drag.current;
-    drag.current = null;
-    setDragging(false);
-    if (state?.moved) { if (pendingRef.current !== null) commit(pendingRef.current); return; }
-    if (!state) return;
-    const box = event.currentTarget.getBoundingClientRect();
-    const offset = (event.clientX - (box.left + box.width / 2)) / CELL;
-    commit(index + (offset >= 0 ? Math.floor(offset) : Math.floor(offset) + 1));
-  };
-  const onWheel = (event) => {
-    const now = Date.now();
-    if (now - lastWheel.current < 140) return;
-    lastWheel.current = now;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (delta) select(index + Math.sign(delta));
-  };
-
-  return (
-    <div
-      className={`year-range ${dragging ? 'dragging' : ''}`}
-      style={{ '--cell': `${CELL}px` }}
-      role="slider"
-      tabIndex={0}
-      aria-label={label}
-      aria-valuemin={ascending[1]}
-      aria-valuemax={ascending[count - 1]}
-      aria-valuenow={ascending[index + 1]}
-      aria-valuetext={`${ascending[index]} → ${ascending[index + 1]}`}
-      onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerCancel={() => { drag.current = null; setDragging(false); if (pendingRef.current !== null) commit(pendingRef.current); }}
-      onWheel={onWheel}
-    >
-      <span className="year-pill" aria-hidden="true"><svg width="12" height="8" viewBox="0 0 12 8"><path d="M1 4h9M7.2 1.2 10 4 7.2 6.8" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-      <div className="year-window">
-        <div className="year-strip" style={{ transform: `translateX(calc(${-(index + 1)} * var(--cell)))` }}>
-          {ascending.map((year, i) => {
-            const distance = i < index ? index - i : i > index + 1 ? i - index - 1 : 0;
-            return (
-              <span key={year} className={`year-cell ${distance === 0 ? 'in' : ''}`} style={{ opacity: [1, 0.7, 0.4, 0.2][Math.min(distance, 3)] }}>{year}</span>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function RankingChanges({ years, metric, setMetric }) {
   const { t } = useI18n();
@@ -212,13 +112,12 @@ export default function RankingChanges({ years, metric, setMetric }) {
   return (
     <main className="dashboard map-dashboard changes-dashboard" id="changes">
       <div className="chart-heading">
-        <p className="section-kicker">{t('nav.changes')}</p>
         <h1>{t('changes.title')}</h1>
       </div>
       <div className="map-toolbar changes-toolbar">
         <div className="filter-bar">
           <div className="filter"><span>{t('changes.year')}</span>
-            <YearRange years={years} yearB={yearB} onChange={setYearB} label={t('changes.year')} />
+            <YearRange years={years} value={yearB} onChange={setYearB} label={t('changes.year')} />
           </div>
         </div>
         <div className="changes-toggles">

@@ -128,15 +128,16 @@ export default function MapView({
     const svg = select(svgRef.current);
     const behavior = zoomRef.current;
     let target = zoomIdentity;
+    const withSlide = Boolean(selected) && selectedFire !== null;
     if (selected) {
-      target = fitTarget(false);
+      target = fitTarget(withSlide);
       behavior
         .scaleExtent([target.k, target.k * MAX_USER_ZOOM])
         .translateExtent([[-WIDTH, -HEIGHT], [2 * WIDTH, 2 * HEIGHT]]);
     } else {
       behavior.scaleExtent([1, 1]).translateExtent([[-Infinity, -Infinity], [Infinity, Infinity]]);
     }
-    slidRef.current = false;
+    slidRef.current = withSlide;
     svg.transition().duration(650).call(behavior.transform, target);
     svg.selectAll('path.district')
       .classed('selected', (feature) => codeOf(feature) === selected)

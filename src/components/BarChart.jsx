@@ -1,18 +1,37 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { axisBottom, axisLeft, axisTop, max, scaleBand, scaleLinear, select } from 'd3';
+import useElementSize from './useElementSize.js';
 
 const formatNumber = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 2 });
-export default function BarChart({ data, normalized, priority, title, onBarClick, series, unit = 'ha', onlyPriority = false, totalLabel = 'TOTAL' }) {
+const MARGIN = { top: 20, right: 12, bottom: 40 };
+const LABEL_GAP = 16;
+// `meta` is rendered above the plot, aligned with its left edge.
+export default function BarChart({ meta, data, normalized, priority, title, onBarClick, series, unit = 'ha', onlyPriority = false, totalLabel = 'TOTAL' }) {
   const plotRef = useRef(null);
+  const wrapRef = useRef(null);
   const firstRender = useRef(true);
+  const lastSize = useRef(null);
+  const size = useElementSize(wrapRef);
+  const [left, setLeft] = useState(0);
   const onBarClickRef = useRef(onBarClick);
   onBarClickRef.current = onBarClick;
 
   useEffect(() => {
+    if (!size.width || !size.height) return undefined;
     const plot = select(plotRef.current);
-    const width = 780;
-    const height = Math.max(365, data.length * 34);
-    const transition = plot.transition().duration(firstRender.current ? 0 : 650);
+    // Left margin fits the longest row label (measured with the axis font).
+    const probe = plot.append('g').attr('class', 'axis');
+    const labelWidth = max(data, (item) => probe.append('text').text(item.label).node().getComputedTextLength()) || 0;
+    probe.remove();
+    const left = Math.ceil(labelWidth) + LABEL_GAP;
+    setLeft(left);
+    plot.attr('transform', `translate(${left},${MARGIN.top})`);
+    const width = size.width - left - MARGIN.right;
+    const height = size.height - MARGIN.top - MARGIN.bottom;
+    // Resizing redraws immediately; only data changes animate.
+    const resized = lastSize.current !== null && (lastSize.current.width !== size.width || lastSize.current.height !== size.height);
+    lastSize.current = size;
+    const transition = plot.transition().duration(firstRender.current || resized ? 0 : 650);
     const orderedSeries = priority === 'total'
       ? series
       : [series.find((item) => item.key === priority), ...(onlyPriority ? [] : series.filter((item) => item.key !== priority))];
@@ -78,6 +97,18 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
       plot.selectAll('.bar-row').classed('hovered', false);
       tooltip.style('display', 'none');
     };
+    const rowByLabel = new Map(chartData.map((item) => [item.label, item]));
+    const clickRow = (item) => {
+      if (!onBarClickRef.current) return;
+      hideTooltip();
+      onBarClickRef.current(item);
+    };
+    // Row labels behave like their bar: same tooltip and same click.
+    yAxis.selectAll('.tick text')
+      .style('cursor', onBarClick ? 'pointer' : null)
+      .on('mouseenter', (event, label) => showTooltip(event, rowByLabel.get(label)))
+      .on('mouseleave', hideTooltip)
+      .on('click', (event, label) => clickRow(rowByLabel.get(label)));
     const segments = updatedBars.selectAll('.bar-segment').data((item) => orderedSeries.map((itemSeries, seriesIndex) => ({
       item,
       itemSeries,
@@ -91,11 +122,7 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
       .attr('height', y.bandwidth())
       .on('mouseenter', (event, segment) => showTooltip(event, segment.item))
       .on('mouseleave', hideTooltip)
-      .on('click', (event, segment) => {
-        if (!onBarClickRef.current) return;
-        hideTooltip();
-        onBarClickRef.current(segment.item);
-      })
+      .on('click', (event, segment) => clickRow(segment.item))
       .style('cursor', onBarClick ? 'pointer' : null)
       .transition(transition)
       .attr('x', (segment) => x(segment.start))
@@ -103,12 +130,17 @@ export default function BarChart({ data, normalized, priority, title, onBarClick
 
     firstRender.current = false;
     return () => { plot.selectAll('*').interrupt(); };
-  }, [data, normalized, priority, series, unit, onlyPriority, totalLabel]);
+  }, [data, normalized, priority, series, unit, onlyPriority, totalLabel, size]);
 
   return (
-    <svg className="bar-chart" viewBox={`0 0 900 ${Math.max(420, data.length * 34 + 55)}`} role="img" aria-label={title}>
-      <desc id="chart-description">{title}</desc>
-      <g ref={plotRef} transform="translate(110,20)" />
-    </svg>
+    <>
+      {meta && <div className="chart-meta" style={{ marginLeft: left }}>{meta}</div>}
+      <div className="bar-chart-wrap" ref={wrapRef}>
+        <svg className="bar-chart" width={size.width} height={size.height} role="img" aria-label={title}>
+        <desc id="chart-description">{title}</desc>
+        <g ref={plotRef} />
+        </svg>
+      </div>
+    </>
   );
 }
