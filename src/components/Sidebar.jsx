@@ -20,10 +20,10 @@ export default function Sidebar({ view, setView, chartType, rankingsOpen, setCha
             <a className={view === 'rankings' && chartType === 'fire-count' ? 'active' : ''} href="#rankings-fire-count" onClick={() => { setChartType('fire-count'); setView('rankings'); }}>{t('nav.fireCount')}</a>
           </div>
         </div>
-        <a className="nav-link" href="#changes"><img className="nav-icon" src={changesIcon} alt="" /> {t('nav.changes')}</a>
+        <a className={`nav-link ${view === 'changes' ? 'active' : ''}`} href="#changes" onClick={() => setView('changes')}><img className="nav-icon" src={changesIcon} alt="" /> {t('nav.changes')}</a>
         <a className="nav-link" href="#analysis"><img className="nav-icon" src={interventionIcon} alt="" /> {t('nav.analysis')}</a>
       </nav>
-      {view === 'rankings' && (
+      {(view === 'rankings' || view === 'changes') && (
         <div className="sidebar-legend">
           {legend.map((item) => (
             <div className="legend-item" key={item.key}>

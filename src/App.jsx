@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import githubLogo from './assets/github-logo.png';
 import MapExplorer from './components/MapExplorer.jsx';
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
+import RankingChanges from './components/RankingChanges.jsx';
+import { CHANGE_COLORS } from './components/slopeChart.js';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import { causes, coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
@@ -40,6 +42,11 @@ export default function App() {
     [chartType, t],
   );
 
+  const changesLegend = useMemo(() => [
+    { key: 'up', color: CHANGE_COLORS.up, label: t('changes.increase') },
+    { key: 'down', color: CHANGE_COLORS.down, label: t('changes.decrease') },
+  ], [t]);
+
   const rows = useMemo(() => {
     if (status !== 'ready') return [];
     const source = getRankingRows(groupBy, year, district);
@@ -71,15 +78,16 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <a className="topbar-brand" href="#inicio"><img src="/logo.png" alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
+        <a className="topbar-brand" href="#inicio"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
         <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
-        <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={activeSeries} />
+        <Sidebar view={view} setView={setView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'changes' ? changesLegend : activeSeries} />
         <div className="main-content" id="inicio">
           {status === 'loading' && <p>{t('app.loading')}</p>}
           {status === 'error' && <p>{t('app.error')}</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} />}
+          {status === 'ready' && view === 'changes' && <RankingChanges years={years} metric={mapMetric} setMetric={setMapMetric} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} />}
         </div>
       </div>
