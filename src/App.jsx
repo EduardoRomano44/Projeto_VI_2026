@@ -5,6 +5,7 @@ import InterventionAnalysis, { getCategories } from './components/InterventionAn
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import RankingChanges from './components/RankingChanges.jsx';
 import { CHANGE_COLORS } from './components/slopeChart.js';
+import Home from './components/Home.jsx';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import WeekdayByCause from './components/weekday/WeekdayByCause.jsx';
@@ -25,7 +26,7 @@ export default function App() {
   const [normalized, setNormalized] = useState(false);
   const [onlyPriority, setOnlyPriority] = useState(false);
   const [status, setStatus] = useState('loading');
-  const [view, setView] = useState('map');
+  const [view, setView] = useState('home');
   const [mapMetric, setMapMetric] = useState('count');
   const [selectedDistrict, setSelectedDistrict] = useState(null);
   const [analysisColorBy, setAnalysisColorBy] = useState('cause');
@@ -131,8 +132,10 @@ export default function App() {
   // Changing view carries over the filters of the view being left.
   const openView = (next) => {
     // The changes view has no year/district filters to carry over.
-    if (next !== view && next !== 'changes' && view !== 'changes') applyViewFilters(next, readFilters(view));
+    const carriesFilters = ![next, view].some((name) => name === 'changes' || name === 'home');
+    if (next !== view && carriesFilters) applyViewFilters(next, readFilters(view));
     setView(next);
+    window.scrollTo(0, 0);
   };
 
   const toggleAnalysisPin = (key) => setAnalysisPins((current) => {
@@ -155,6 +158,8 @@ export default function App() {
     }
   };
 
+  const isHome = view === 'home';
+
   return (
     <>
     <div className="desktop-only" role="alert">
@@ -164,14 +169,15 @@ export default function App() {
     </div>
     <div className="app-shell">
       <header className="topbar">
-        <a className="topbar-brand" href="#inicio"><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
+        <a className="topbar-brand" href="#home" title={t('nav.home')} onClick={(event) => { event.preventDefault(); openView('home'); }}><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
         <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
-        <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : view === 'changes' ? changesLegend : activeSeries} legendPinned={analysisPins[analysisColorBy]} onLegendClick={toggleAnalysisPin} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
-        <div className="main-content" id="inicio">
-          {status === 'loading' && <p>{t('app.loading')}</p>}
-          {status === 'error' && <p>{t('app.error')}</p>}
+        {!isHome && <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : view === 'changes' ? changesLegend : activeSeries} legendPinned={analysisPins[analysisColorBy]} onLegendClick={toggleAnalysisPin} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />}
+        <div className={`main-content ${isHome ? 'full' : ''}`} id="inicio">
+          {isHome && <Home onOpen={openView} />}
+          {!isHome && status === 'loading' && <p>{t('app.loading')}</p>}
+          {!isHome && status === 'error' && <p>{t('app.error')}</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
           {status === 'ready' && view === 'changes' && <RankingChanges years={years} metric={mapMetric} setMetric={setMapMetric} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} onViewMap={() => viewSelectionOnMap({ year, district, cause: null })} />}
