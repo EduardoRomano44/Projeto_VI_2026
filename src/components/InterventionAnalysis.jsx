@@ -136,6 +136,17 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
         </div>
       </div>
       <section className="chart-card analysis-chart" aria-label={t('analysis.chart')}>
+        {pinned.length > 0 && (
+          <div className="pin-bar">
+            <span className="pin-label">{t('changes.pinned')}</span>
+            {pinned.map((item) => (
+              <button key={`${item.kind}-${item.key}`} className="pin-chip" style={{ borderColor: item.color }} onClick={() => unpin(item.kind, item.key)} aria-label={t('changes.unpin', { name: item.label })}>
+                {item.label} <span aria-hidden="true">×</span>
+              </button>
+            ))}
+            <button className="pin-clear" onClick={() => setPins({ cause: [], district: [] })}>{t('changes.clearPins')}</button>
+          </div>
+        )}
         <ScatterPlot
           points={points}
           year={year}
@@ -154,17 +165,6 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           renderTooltip={renderTooltip}
         />
         {selectedFire && <button type="button" className="analysis-view-fire" onClick={() => onViewFire(selectedFire)}>{t('analysis.viewFire')} →</button>}
-        {pinned.length > 0 && (
-          <div className="pin-bar">
-            <span className="pin-label">{t('changes.pinned')}</span>
-            {pinned.map((item) => (
-              <button key={`${item.kind}-${item.key}`} className="pin-chip" style={{ borderColor: item.color }} onClick={() => unpin(item.kind, item.key)} aria-label={t('changes.unpin', { name: item.label })}>
-                {item.label} <span aria-hidden="true">×</span>
-              </button>
-            ))}
-            <button className="pin-clear" onClick={() => setPins({ cause: [], district: [] })}>{t('changes.clearPins')}</button>
-          </div>
-        )}
       </section>
     </main>
   );

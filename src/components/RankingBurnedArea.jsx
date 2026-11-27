@@ -3,7 +3,7 @@ import ToggleChip from './ToggleChip.jsx';
 import './map/map.css';
 import { useI18n } from '../i18n.jsx';
 
-export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy, year, setYear, years, district, setDistrict, districts, onBarClick, priority, setPriority, series, sortDescending, setSortDescending, normalized, setNormalized, onlyPriority, setOnlyPriority }) {
+export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy, year, setYear, years, district, setDistrict, districts, onBarClick, priority, setPriority, series, sortDescending, setSortDescending, normalized, setNormalized, onlyPriority, setOnlyPriority, onViewMap }) {
   const { t } = useI18n();
   const title = t(chartType === 'burned-area' ? 'nav.burnedArea' : 'nav.fireCount');
   return (
@@ -42,6 +42,7 @@ export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy
               <button className={!sortDescending ? 'selected' : ''} onClick={() => setSortDescending(false)} aria-label={t('rank.sortAsc')}>↓</button>
             </div>
           </div>
+          {groupBy === 'municipality' && <button type="button" className="analysis-view-fire" onClick={onViewMap}>{t('weekday.viewOnMap')} →</button>}
         </div>
         <div className="rank-toggles">
           <ToggleChip checked={onlyPriority} onChange={setOnlyPriority} disabled={priority === 'total'} label={t('rank.onlyPriority')} />

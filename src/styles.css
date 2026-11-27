@@ -105,8 +105,9 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 @media (prefers-reduced-motion: reduce) {
   .switch, .switch::after { transition: none; }
 }
-.rank-toolbar { flex-wrap: wrap; justify-content: flex-start; gap: 10px 14px; }
-.rank-toolbar .filter-bar { flex-wrap: wrap; gap: 8px 14px; }
+.rank-toolbar { flex-wrap: wrap; justify-content: flex-start; gap: 10px 12px; }
+.rank-toolbar .filter-bar { flex-wrap: wrap; gap: 8px 10px; }
+.rank-toolbar .filter select { max-width: 130px; }
 .rank-toggles { display: flex; align-items: center; gap: 8px; margin-left: auto; }
 .help-icon { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 1px solid var(--moss-300); border-radius: 50%; color: var(--moss-700); font-size: 11px; font-weight: 600; cursor: help; }
 .help-icon::after { content: attr(data-tooltip); position: absolute; top: calc(100% + 8px); right: 0; z-index: 10; width: 240px; padding: 8px 10px; border-radius: 4px; background: var(--ink); color: var(--beige-50); font-size: 12px; font-weight: 400; letter-spacing: 0; line-height: 1.4; text-transform: none; white-space: normal; opacity: 0; pointer-events: none; transition: opacity .15s; }
@@ -152,6 +153,8 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .analysis-stats .stat-card strong { white-space: nowrap; }
 .analysis-chart { position: relative; display: flex; flex: 1; flex-direction: column; gap: 6px; min-height: 0; padding: 16px 16px 10px; }
 .analysis-chart .pin-bar { position: static; }
+/* Keep the chips clear of the "View fire" button pinned to the top-right corner. */
+.analysis-chart:has(> .analysis-view-fire) .pin-bar { padding-right: 150px; }
 .scatter-wrap { position: relative; flex: 1; min-height: 0; }
 .scatter-plot { display: block; overflow: visible; }
 .scatter-background { fill: transparent; }
@@ -165,7 +168,7 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .scatter-trend { stroke: var(--ink); stroke-dasharray: 7 5; stroke-linecap: round; stroke-width: 2.5; pointer-events: none; }
 .analysis-view-fire { position: absolute; top: 8px; right: 8px; z-index: 4; padding: 7px 14px; border: 1px solid var(--moss-700); border-radius: 999px; background: var(--moss-700); box-shadow: 0 2px 6px rgba(35, 59, 50, .2); color: var(--beige-50); font-size: 13px; }
 .analysis-view-fire:hover { background: var(--moss-900); }
-.analysis-top .analysis-view-fire { position: static; flex: none; }
+.analysis-top .analysis-view-fire, .rank-toolbar .analysis-view-fire { position: static; flex: none; }
 .year-range { position: relative; width: calc(var(--cell) * (var(--span) + 2.5)); height: 40px; border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); cursor: grab; touch-action: none; user-select: none; }
 .year-range.dragging { cursor: grabbing; }
 .year-pill { position: absolute; top: 4px; bottom: 4px; left: 50%; display: grid; place-items: center; width: calc(var(--cell) * var(--span) - 6px); transform: translateX(-50%); border-radius: 999px; background: var(--ember-soft); box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--accent); font-size: 12px; pointer-events: none; }
