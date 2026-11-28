@@ -14,6 +14,13 @@ import { loadData } from './data/loadData.js';
 import { NO_FILTERS } from './components/map/mapShared.js';
 import { useI18n } from './i18n.jsx';
 
+const VIEWS = ['home', 'map', 'rankings', 'changes', 'analysis', 'weekday'];
+
+const viewFromHash = () => {
+  const name = window.location.hash.slice(1).split('-')[0];
+  return VIEWS.includes(name) ? name : null;
+};
+
 export default function App() {
   const { t } = useI18n();
   const [chartType, setChartType] = useState('burned-area');
@@ -26,7 +33,7 @@ export default function App() {
   const [normalized, setNormalized] = useState(false);
   const [onlyPriority, setOnlyPriority] = useState(false);
   const [status, setStatus] = useState('loading');
-  const [view, setView] = useState('home');
+  const [view, setView] = useState(() => viewFromHash() ?? 'home');
   const [mapMetric, setMapMetric] = useState('count');
   const [selectedDistrict, setSelectedDistrict] = useState(null);
   const [analysisColorBy, setAnalysisColorBy] = useState('cause');
@@ -35,6 +42,20 @@ export default function App() {
   const [mapFire, setMapFire] = useState(null);
   const [mapFilters, setMapFilters] = useState(NO_FILTERS);
   const [weekdayFilters, setWeekdayFilters] = useState({ metric: 'count', year: null, district: null, largeOnly: false });
+
+  useEffect(() => {
+    const onHashChange = () => {
+      const next = viewFromHash();
+      if (next) setView(next);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const isInitialHome = view === 'home' && !window.location.hash;
+    if (!isInitialHome && viewFromHash() !== view) window.location.hash = view;
+  }, [view]);
 
   useEffect(() => {
     let active = true;

@@ -1,3 +1,4 @@
+import fireImage from '../assets/fire.jpg';
 import { years } from '../data/aggregate.js';
 import { useI18n } from '../i18n.jsx';
 import './home.css';
@@ -14,33 +15,6 @@ const VIEW_CARDS = [
   { view: 'analysis', icon: <><circle cx="8" cy="19" r="2" /><circle cx="14" cy="12" r="2" /><circle cx="21" cy="7" r="2" /><circle cx="19" cy="18" r="2" /><path d="M4 4v20h20" /></> },
   { view: 'weekday', icon: <><rect x="4" y="6" width="20" height="18" rx="2" /><path d="M4 12h20M10 3v6M18 3v6" /></> },
 ];
-
-const CONTOURS = [90, 130, 170, 210, 250, 290, 330, 370];
-const FIRE_DOTS = [[248, 150, 3], [270, 168, 2.5], [226, 176, 2], [292, 140, 2], [150, 230, 2.5], [120, 260, 2]];
-
-function HeroArt() {
-  return (
-    <svg className="home-art" viewBox="0 0 400 400" aria-hidden="true">
-      <defs>
-        <radialGradient id="home-glow" cx="62%" cy="40%" r="40%">
-          <stop offset="0" stopColor="#d9622f" stopOpacity=".9" />
-          <stop offset="1" stopColor="#d9622f" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <rect width="400" height="400" fill="var(--moss-900)" />
-      <rect width="400" height="400" fill="url(#home-glow)" />
-      <g fill="none" stroke="var(--moss-300)" strokeOpacity=".5" strokeWidth="1.2">
-        {CONTOURS.map((y) => (
-          <path key={y} d={`M-10 ${y}C60 ${y - 30} 120 ${y + 30} 190 ${y}S320 ${y - 50} 410 ${y - 10}`} />
-        ))}
-      </g>
-      <g fill="var(--beige-300)">
-        {FIRE_DOTS.map(([cx, cy, r]) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />)}
-      </g>
-      <text x="24" y="376" className="home-art-years">{FIRST_YEAR} — {LAST_YEAR}</text>
-    </svg>
-  );
-}
 
 export default function Home({ onOpen }) {
   const { t } = useI18n();
@@ -63,7 +37,7 @@ export default function Home({ onOpen }) {
             <a className="home-btn secondary" href="#rankings" onClick={(event) => open(event, 'rankings')}>{t('home.ctaRankings')}</a>
           </div>
         </div>
-        <HeroArt />
+        <img className="home-photo" src={fireImage} alt="" />
       </section>
 
       <section className="home-views" aria-labelledby="home-views-title">

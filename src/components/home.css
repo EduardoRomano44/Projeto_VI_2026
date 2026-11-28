@@ -11,8 +11,7 @@
 .home-btn.primary:hover { background: var(--ember-deep); }
 .home-btn.secondary { border-color: var(--moss-700); color: var(--moss-900); }
 .home-btn.secondary:hover { background: var(--moss-100); }
-.home-art { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; overflow: hidden; }
-.home-art-years { fill: var(--moss-100); font-family: inherit; font-size: 14px; font-variant-numeric: lining-nums tabular-nums; letter-spacing: .06em; }
+.home-photo { display: block; width: 100%; height: auto; aspect-ratio: 1; border-radius: 20px; object-fit: cover; object-position: 52% center; box-shadow: var(--card-shadow); }
 
 .home-views { display: flex; flex-direction: column; gap: 24px; padding-block: 24px 64px; }
 .home-views-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 32px; border-top: 1px solid var(--line); }
@@ -35,7 +34,7 @@
 
 @media (max-width: 1000px) {
   .home-hero { grid-template-columns: 1fr; }
-  .home-art { max-width: 420px; }
+  .home-photo { max-width: 420px; }
   .home-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
