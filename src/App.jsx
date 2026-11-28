@@ -187,7 +187,7 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="topbar-brand" href="#home" title={t('nav.home')} onClick={(event) => { event.preventDefault(); openView('home'); }}><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
-        <div className="topbar-links"><LanguageToggle /><a href="#docs" onClick={(event) => { event.preventDefault(); openView('docs'); }}>Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
+        <div className="topbar-links"><LanguageToggle /><a href="#docs" onClick={(event) => { event.preventDefault(); openView('docs'); }}>{t('nav.help')}</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
         <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : view === 'changes' ? changesLegend : activeSeries} legendPinned={view === 'rankings' ? (priority === 'total' ? [] : [priority]) : analysisPins[analysisColorBy]} onLegendClick={view === 'rankings' ? togglePriority : toggleAnalysisPin} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
