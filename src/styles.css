@@ -184,15 +184,15 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 @media (prefers-reduced-motion: reduce) {
   .year-strip { transition: none; }
 }
-.scatter-tooltip { position: absolute; z-index: 5; display: grid; gap: 6px; width: 310px; padding: 14px 18px; border: 0; border-radius: 8px; background: var(--moss-900); box-shadow: 0 6px 18px rgba(35, 59, 50, .3); color: var(--beige-50); font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.3; pointer-events: none; }
+.scatter-tooltip { position: absolute; z-index: 5; display: grid; gap: 6px; width: 310px; padding: 14px 18px; border: 1.5px solid #87988a; border-radius: 8px; background: #fff; box-shadow: 0 2px 3px rgba(35, 59, 50, .18); color: #1d2922; font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 14px; line-height: 1.3; pointer-events: none; }
 .scatter-tooltip-title { font-size: 17px; font-weight: 700; }
-.scatter-tooltip-place { margin-top: -4px; color: rgba(253, 250, 242, .7); font-size: 13px; }
+.scatter-tooltip-place { margin-top: -4px; color: var(--muted); font-size: 13px; }
 .scatter-tooltip dl { display: grid; gap: 7px; margin: 4px 0 0; }
 .scatter-tooltip dl div { display: flex; justify-content: space-between; gap: 12px; }
 .scatter-tooltip dt { display: flex; align-items: center; gap: 8px; }
 .scatter-tooltip dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; }
 .scatter-tooltip-swatch { flex: 0 0 auto; width: 13px; height: 13px; }
-.scatter-tooltip hr { width: 100%; margin: 4px 0 0; border: 0; border-top: 1px dashed rgba(253, 250, 242, .4); }
+.scatter-tooltip hr { width: 100%; margin: 4px 0 0; border: 0; border-top: 1px dashed #6f7a72; }
 .scatter-tooltip-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; }
 
 @media (max-width: 720px) {
