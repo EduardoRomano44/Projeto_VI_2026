@@ -164,6 +164,8 @@ export default function App() {
     return { ...current, [analysisColorBy]: list.includes(key) ? list.filter((item) => item !== key) : [...list, key] };
   });
 
+  const togglePriority = (key) => setPriority((current) => (current === key ? 'total' : key));
+
   const changeChartType = (type) => {
     setChartType(type);
     setPriority('total');
@@ -194,14 +196,14 @@ export default function App() {
         <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
-        <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : view === 'changes' ? changesLegend : activeSeries} legendPinned={analysisPins[analysisColorBy]} onLegendClick={toggleAnalysisPin} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
+        <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : view === 'changes' ? changesLegend : activeSeries} legendPinned={view === 'rankings' ? (priority === 'total' ? [] : [priority]) : analysisPins[analysisColorBy]} onLegendClick={view === 'rankings' ? togglePriority : toggleAnalysisPin} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
         <div className="main-content" id="inicio">
           {isHome && <Home onOpen={openView} />}
           {!isHome && status === 'loading' && <p>{t('app.loading')}</p>}
           {!isHome && status === 'error' && <p>{t('app.error')}</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
           {status === 'ready' && view === 'changes' && <RankingChanges years={years} metric={mapMetric} setMetric={setMapMetric} />}
-          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} onViewMap={() => viewSelectionOnMap({ year, district, cause: null })} />}
+          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} onViewMap={() => viewSelectionOnMap({ year, district, cause: null })} />}
           {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} pins={analysisPins} setPins={setAnalysisPins} categories={analysisCategories} onViewFire={viewFireOnMap} />}
           {status === 'ready' && view === 'weekday' && <WeekdayByCause years={years} filters={weekdayFilters} setFilters={setWeekdayFilters} onViewMap={viewSelectionOnMap} />}
         </div>
