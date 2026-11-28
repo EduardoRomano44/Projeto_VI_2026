@@ -160,6 +160,89 @@ const dictionaries = {
     'changes.clearPins': 'Clear',
     'changes.tipChange': 'Change: {v}',
     'changes.aria': 'Slope chart of district changes between two years',
+    'docs.eyebrow': 'Documentation',
+    'docs.title': 'How to use Portuguese Wildfire Stats',
+    'docs.lede': 'A quick guide to the views of the app and how to read them.',
+    'docs.sections': [
+      {
+        id: 'about',
+        title: 'What is this app?',
+        text: 'An interactive tool to explore wildfires in mainland Portugal, year by year. It was designed for a Municipal Civil Protection Officer: someone who needs to know the fire history of their municipality and district, compare it with other areas and spot patterns in causes, seasons and response times.',
+      },
+      {
+        id: 'navigation',
+        title: 'Getting around',
+        items: [
+          'Use the sidebar on the left to switch between views.',
+          'The language button at the top switches the app between Portuguese and English.',
+          'The year and district you choose are kept when you move to another view.',
+          'Buttons such as “View fire” or “Go to map” take you straight to the map with that selection.',
+          'Hover over any chart element to see its exact values.',
+        ],
+      },
+      {
+        id: 'views',
+        title: 'Views',
+        views: [
+          {
+            view: 'map',
+            text: 'Where did it burn? A map of Portugal coloured by fire count or burned area.',
+            items: [
+              'Choose the year and switch between fire count and burned area.',
+              'Click a district to zoom in and see each fire’s perimeter.',
+              'Click a fire to open its details: area, cause, start, first intervention and duration.',
+              'Filter fires by cause, month or land cover. Use the + / − buttons to zoom.',
+            ],
+          },
+          {
+            view: 'rankings',
+            text: 'How much burned? Stacked bars by land cover (burned area) or by cause (fire count).',
+            items: [
+              'Group by year, district or municipality.',
+              'Click a bar to drill down: year -> districts -> municipalities.',
+              'Use “Priority” to sort by one land cover or cause, and “Ratio” to compare percentages instead of totals.',
+            ],
+          },
+          {
+            view: 'changes',
+            text: 'What shifted? A slope chart showing how each district changed between two consecutive years.',
+            items: [
+              'Choose the years, the metric and whether to see absolute or relative (%) change.',
+              'The side lists show the biggest increases and decreases.',
+              'Click a line or a list item to pin districts and compare them.',
+            ],
+          },
+          {
+            view: 'analysis',
+            text: 'How fast was the response? Each dot is a fire: time to first intervention against fire duration.',
+            items: [
+              'Colour the dots by cause or by district.',
+              'Click legend items to show only the causes or districts you want.',
+              'Click a dot and use “View fire” to see it on the map.',
+            ],
+          },
+          {
+            view: 'weekday',
+            text: 'When do fires start? Fires by day of the week, compared with an average day, for each cause.',
+            items: [
+              'Filter by year, district or only large fires (over 100 ha).',
+              'Natural fires (lightning) have no weekly calendar, so they work as a reference: a weekly pattern points to human activity.',
+              'Select a bar and use “Go to map” to see those fires.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'reading',
+        title: 'Reading the charts',
+        items: [
+          'The intervention analysis uses log scales: each step on the axis is ten times larger than the previous one.',
+          'A single large fire can dominate a whole year or district, so compare totals with care.',
+          'Some fires have no location or cause recorded: these appear as “Unknown” or with “location inferred”.',
+          'With few fires, differences may be just noise. The app warns you when the sample is small.',
+        ],
+      },
+    ],
   },
   pt: {
     'doc.title': 'Incêndios em Portugal | VI 2026',
@@ -320,6 +403,89 @@ const dictionaries = {
     'changes.clearPins': 'Limpar',
     'changes.tipChange': 'Variação: {v}',
     'changes.aria': 'Gráfico de declives das variações por distrito entre dois anos',
+    'docs.eyebrow': 'Documentação',
+    'docs.title': 'Como usar o Portuguese Wildfire Stats',
+    'docs.lede': 'Um guia rápido das vistas da aplicação e de como as ler.',
+    'docs.sections': [
+      {
+        id: 'about',
+        title: 'O que é esta aplicação?',
+        text: 'Uma ferramenta interativa para explorar os incêndios rurais em Portugal continental, ano a ano. Foi pensada para o Responsável Municipal de Proteção Civil: alguém que precisa de conhecer o histórico de incêndios do seu concelho e distrito, comparar com outras zonas e identificar padrões nas causas, épocas e tempos de resposta.',
+      },
+      {
+        id: 'navigation',
+        title: 'Navegação',
+        items: [
+          'Use a barra lateral à esquerda para mudar de vista.',
+          'O botão de idioma no topo alterna a aplicação entre português e inglês.',
+          'O ano e o distrito escolhidos mantêm-se quando muda de vista.',
+          'Botões como “Ver incêndio” ou “Ir para o mapa” levam diretamente ao mapa com essa seleção.',
+          'Passe o rato sobre qualquer elemento de um gráfico para ver os valores exatos.',
+        ],
+      },
+      {
+        id: 'views',
+        title: 'Vistas',
+        views: [
+          {
+            view: 'map',
+            text: 'Onde ardeu? Um mapa de Portugal colorido pelo número de incêndios ou pela área ardida.',
+            items: [
+              'Escolha o ano e alterne entre número de incêndios e área ardida.',
+              'Clique num distrito para o aproximar e ver o perímetro de cada incêndio.',
+              'Clique num incêndio para ver os detalhes: área, causa, início, 1.ª intervenção e duração.',
+              'Filtre os incêndios por causa, mês ou ocupação do solo. Use os botões + / − para fazer zoom.',
+            ],
+          },
+          {
+            view: 'rankings',
+            text: 'Quanto ardeu? Barras empilhadas por ocupação do solo (área ardida) ou por causa (número de incêndios).',
+            items: [
+              'Agrupe por ano, distrito ou concelho.',
+              'Clique numa barra para descer de nível: ano -> distritos -> concelhos.',
+              'Use “Prioridade” para ordenar por uma ocupação ou causa, e “Rácio” para comparar percentagens em vez de totais.',
+            ],
+          },
+          {
+            view: 'changes',
+            text: 'O que mudou? Um gráfico de declives que mostra como cada distrito variou entre dois anos seguidos.',
+            items: [
+              'Escolha os anos, a métrica e se quer ver a variação absoluta ou relativa (%).',
+              'As listas laterais mostram as maiores subidas e descidas.',
+              'Clique numa linha ou num item da lista para fixar distritos e compará-los.',
+            ],
+          },
+          {
+            view: 'analysis',
+            text: 'Quão rápida foi a resposta? Cada ponto é um incêndio: tempo até à 1.ª intervenção vs. duração.',
+            items: [
+              'Pinte os pontos por causa ou por distrito.',
+              'Clique nos itens da legenda para mostrar só as causas ou distritos que quer.',
+              'Clique num ponto e use “Ver incêndio” para o ver no mapa.',
+            ],
+          },
+          {
+            view: 'weekday',
+            text: 'Quando começam? Incêndios por dia da semana, comparados com um dia médio, para cada causa.',
+            items: [
+              'Filtre por ano, distrito ou só incêndios grandes (mais de 100 ha).',
+              'Os incêndios naturais (raios) não seguem o calendário semanal, por isso servem de referência: um padrão semanal indica atividade humana.',
+              'Selecione uma barra e use “Ir para o mapa” para ver esses incêndios.',
+            ],
+          },
+        ],
+      },
+      {
+        id: 'reading',
+        title: 'Como ler os gráficos',
+        items: [
+          'A análise da intervenção usa escalas logarítmicas: cada passo no eixo é dez vezes maior do que o anterior.',
+          'Um único incêndio grande pode dominar um ano ou distrito inteiro, por isso compare os totais com cuidado.',
+          'Alguns incêndios não têm localização ou causa registada: aparecem como “Desconhecida” ou com “localização inferida”.',
+          'Com poucos incêndios, as diferenças podem ser apenas ruído. A aplicação avisa quando a amostra é pequena.',
+        ],
+      },
+    ],
   },
 };
 

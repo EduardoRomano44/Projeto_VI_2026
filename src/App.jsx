@@ -5,6 +5,7 @@ import InterventionAnalysis, { getCategories } from './components/InterventionAn
 import RankingBurnedArea from './components/RankingBurnedArea.jsx';
 import RankingChanges from './components/RankingChanges.jsx';
 import { CHANGE_COLORS } from './components/slopeChart.js';
+import Docs from './components/Docs.jsx';
 import Home from './components/Home.jsx';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
@@ -14,7 +15,7 @@ import { loadData } from './data/loadData.js';
 import { NO_FILTERS } from './components/map/mapShared.js';
 import { useI18n } from './i18n.jsx';
 
-const VIEWS = ['home', 'map', 'rankings', 'changes', 'analysis', 'weekday'];
+const VIEWS = ['home', 'map', 'rankings', 'changes', 'analysis', 'weekday', 'docs'];
 
 const viewFromHash = () => {
   const name = window.location.hash.slice(1).split('-')[0];
@@ -153,7 +154,7 @@ export default function App() {
   // Changing view carries over the filters of the view being left.
   const openView = (next) => {
     // The changes view has no year/district filters to carry over.
-    const carriesFilters = ![next, view].some((name) => name === 'changes' || name === 'home');
+    const carriesFilters = ![next, view].some((name) => name === 'changes' || name === 'home' || name === 'docs');
     if (next !== view && carriesFilters) applyViewFilters(next, readFilters(view));
     setView(next);
     window.scrollTo(0, 0);
@@ -179,7 +180,7 @@ export default function App() {
     }
   };
 
-  const isHome = view === 'home';
+  const isHome = view === 'home' || view === 'docs';
 
   return (
     <>
@@ -191,12 +192,13 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <a className="topbar-brand" href="#home" title={t('nav.home')} onClick={(event) => { event.preventDefault(); openView('home'); }}><img src={`${import.meta.env.BASE_URL}logo.png`} alt="Portuguese Wildfire Stats" /><span>Portuguese<br /><strong>Wildfire Stats</strong></span></a>
-        <div className="topbar-links"><LanguageToggle /><a href="#docs">Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
+        <div className="topbar-links"><LanguageToggle /><a href="#docs" onClick={(event) => { event.preventDefault(); openView('docs'); }}>Docs</a><a href="https://github.com/EduardoRomano44/Projeto_VI_2026" aria-label="GitHub"><img src={githubLogo} alt="" /></a></div>
       </header>
       <div className="workspace">
         <Sidebar view={view} setView={openView} chartType={chartType} rankingsOpen={rankingsOpen} setChartType={changeChartType} setRankingsOpen={setRankingsOpen} legend={view === 'analysis' ? analysisCategories : view === 'changes' ? changesLegend : activeSeries} legendPinned={analysisPins[analysisColorBy]} onLegendClick={toggleAnalysisPin} compactLegend={view === 'analysis' && analysisColorBy === 'district'} />
         <div className="main-content" id="inicio">
-          {isHome && <Home onOpen={openView} />}
+          {view === 'home' && <Home onOpen={openView} />}
+          {view === 'docs' && <Docs onOpen={openView} />}
           {!isHome && status === 'loading' && <p>{t('app.loading')}</p>}
           {!isHome && status === 'error' && <p>{t('app.error')}</p>}
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
