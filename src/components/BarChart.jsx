@@ -76,11 +76,15 @@ export default function BarChart({ meta, data, normalized, priority, title, onBa
     tooltip.select('.tooltip-background').attr('height', tooltipHeight);
     tooltip.select('.tooltip-divider').attr('y1', 150 + tooltipOffset).attr('y2', 150 + tooltipOffset);
     tooltip.select('.tooltip-total').attr('y', 180 + tooltipOffset);
-    const showTooltip = (event, item) => {
+    const showTooltip = (event, item, segment) => {
       const total = series.reduce((sum, itemSeries) => sum + item[itemSeries.key], 0);
       const tooltipY = Math.min(Math.max(0, y(item.label) - 74), height - tooltipHeight);
+      // Next to the hovered rectangle: right of it, or left if it doesn't fit.
+      const start = segment ? x(segment.start) : 0;
+      const end = segment ? x(segment.end) : x(item.values.reduce((sum, value) => sum + value, 0));
+      const tooltipX = end + 312 <= width ? end + 12 : Math.max(0, start - 312);
       plot.selectAll('.bar-row').classed('hovered', (row) => row.label === item.label);
-      tooltip.attr('transform', `translate(${Math.max(8, width - 308)},${tooltipY})`).style('display', null);
+      tooltip.raise().attr('transform', `translate(${tooltipX},${tooltipY})`).style('display', null);
       tooltip.select('.tooltip-title').text(item.label);
       tooltipDetails.selectAll('*').remove();
       series.forEach((entry, index) => {
@@ -120,7 +124,7 @@ export default function BarChart({ meta, data, normalized, priority, title, onBa
     enteringSegments.merge(segments)
       .attr('fill', (segment) => segment.itemSeries.color)
       .attr('height', y.bandwidth())
-      .on('mouseenter', (event, segment) => showTooltip(event, segment.item))
+      .on('mouseenter', (event, segment) => showTooltip(event, segment.item, segment))
       .on('mouseleave', hideTooltip)
       .on('click', (event, segment) => clickRow(segment.item))
       .style('cursor', onBarClick ? 'pointer' : null)

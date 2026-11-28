@@ -128,12 +128,12 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .bar-row:not(.hovered) .bar-segment { opacity: .8; }
 .bar-row.hovered .bar-segment { filter: brightness(.9) saturate(1.25); stroke: var(--moss-900); stroke-width: 1.5; }
 .chart-tooltip { pointer-events: none; }
-.chart-tooltip .tooltip-background { fill: var(--moss-900); stroke: none; filter: drop-shadow(0 6px 18px rgba(35, 59, 50, .3)); }
-.chart-tooltip text { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 15px; fill: var(--beige-50); }
+.chart-tooltip .tooltip-background { fill: #fff; stroke: #87988a; stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgba(35, 59, 50, .18)); }
+.chart-tooltip text { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 15px; fill: #1d2922; }
 .chart-tooltip .tooltip-title { font-size: 17px; font-weight: 700; }
-.chart-tooltip .tooltip-label, .chart-tooltip .tooltip-value { fill: var(--beige-50); }
+.chart-tooltip .tooltip-label, .chart-tooltip .tooltip-value { fill: #1d2922; }
 .chart-tooltip .tooltip-value { font-size: 14px; }
-.chart-tooltip .tooltip-divider { stroke: rgba(253, 250, 242, .4); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-tooltip .tooltip-divider { stroke: #6f7a72; stroke-width: 1; stroke-dasharray: 4 4; }
 .chart-tooltip .tooltip-total { font-size: 16px; font-weight: 700; }
 
 .nav-link.active { border-color: var(--beige-400); background: var(--beige-300); box-shadow: inset 3px 0 0 var(--ember); color: var(--moss-900); }
