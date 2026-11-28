@@ -84,12 +84,14 @@
 .fire-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin: 12px 0 0; }
 .fire-card dt { color: var(--muted-2); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .fire-card dd { margin: 0; color: var(--ink); font-size: 13px; }
-.cause-hint { position: relative; width: fit-content; cursor: help; transition: color .15s ease; }
-.cause-hint:hover, .cause-hint:focus-visible { color: var(--ember); }
-.cause-hint::after { content: attr(data-hint); position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; width: max-content; max-width: 240px; padding: 8px 12px; border-radius: 8px; background: var(--moss-900); box-shadow: 0 6px 18px rgba(35, 59, 50, .3); color: var(--beige-50); font-size: 12px; line-height: 1.4; opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .15s ease, transform .15s ease; }
+.fire-card-desc { min-width: 0; }
+.fire-card-desc dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cause-hint { position: relative; cursor: help; }
+.cause-hint:hover dd, .cause-hint:focus-visible dd { color: var(--ember); }
+.cause-hint::after { content: attr(data-hint); position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; width: max-content; max-width: 300px; padding: 8px 12px; border-radius: 8px; background: var(--moss-900); box-shadow: 0 6px 18px rgba(35, 59, 50, .3); color: var(--beige-50); font-size: 12px; line-height: 1.4; opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .15s ease, transform .15s ease; }
 .cause-hint:hover::after, .cause-hint:focus-visible::after { opacity: 1; transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) {
-  .cause-hint, .cause-hint::after { transition: none; }
+  .cause-hint::after { transition: none; }
 }
 
 /* ---- small screens: normal scrolling page ---- */

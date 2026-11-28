@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n.jsx';
 import { COVERS, causeDescription, causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
 
 const orDash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
-const causeHint = (description) => (description ? { className: 'cause-hint', tabIndex: 0, 'data-hint': description } : {});
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
 
 export function StatCards({ year, setYear, years, summary, scopeLabel }) {
@@ -95,6 +94,24 @@ export function FireList({ fires, selectedFire, onSelect, onHover }) {
   );
 }
 
+function CauseDescription({ label, text }) {
+  const valueRef = useRef(null);
+  const [truncated, setTruncated] = useState(false);
+  const measure = () => setTruncated(Boolean(valueRef.current) && valueRef.current.scrollWidth > valueRef.current.clientWidth);
+  useEffect(measure, [text]);
+  return (
+    <div
+      className={`fire-card-desc ${truncated ? 'cause-hint' : ''}`}
+      data-hint={truncated ? text : undefined}
+      tabIndex={truncated ? 0 : undefined}
+      onMouseEnter={measure}
+    >
+      <dt>{label}</dt>
+      <dd ref={valueRef}>{text}</dd>
+    </div>
+  );
+}
+
 export function FireCard({ fire, districtName, municipalityName, onClose }) {
   const { t, locale } = useI18n();
   return (
@@ -109,10 +126,10 @@ export function FireCard({ fire, districtName, municipalityName, onClose }) {
       <dl>
         <div><dt>{t('fire.area')}</dt><dd>{areaOrDash(fire.area_ha_total ?? fire.area_ha)}</dd></div>
         <div><dt>{t('fire.start')}</dt><dd>{fmtDate(fire.inicio, locale)}</dd></div>
-        <div><dt>{t('fire.cause')}</dt><dd{...causeHint(causeDescription(fire.causa_cod, t))}>{fire.causa_tipo ? causeLabel(fire.causa_tipo, t) : '-'}</dd></div>
+        <div><dt>{t('fire.cause')}</dt><dd>{fire.causa_tipo ? causeLabel(fire.causa_tipo, t) : '-'}</dd></div>
         <div><dt>{t('fire.firstIntervention')}</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
         <div><dt>{t('fire.duration')}</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
-        <div><dt>{t('fire.sgif')}</dt><dd>{orDash(fire.sgif)}</dd></div>
+        <CauseDescription label={t('fire.causeDescription')} text={orDash(causeDescription(fire.causa_cod, t))} />
         <div><dt>{t('series.forest')}</dt><dd>{areaOrDash(fire.pov)}</dd></div>
         <div><dt>{t('series.shrubland')}</dt><dd>{areaOrDash(fire.mato)}</dd></div>
         <div><dt>{t('series.agricultural')}</dt><dd>{areaOrDash(fire.agri)}</dd></div>
