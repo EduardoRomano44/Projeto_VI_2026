@@ -48,7 +48,12 @@ nav a { display: flex; align-items: center; gap: 10px; min-height: 34px; padding
 .chart-picker { display: grid; gap: 0; border: 1px solid transparent; color: var(--muted); font-size: 15px; }
 .rankings-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 34px; padding: 5px 10px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; }
 .chart-picker.active .rankings-toggle { border-color: var(--beige-400); background: var(--beige-300); box-shadow: inset 3px 0 0 var(--ember); color: var(--moss-900); }
-.chevron { font-size: 20px; }
+.chevron { flex: none; color: var(--muted-2); transition: transform .25s ease, color .15s ease; }
+.chart-picker.open .chevron { transform: rotate(180deg); }
+.rankings-toggle:hover .chevron, .chart-picker.active .chevron { color: var(--moss-900); }
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}
 .ranking-options { display: grid; max-height: 0; margin-left: 20px; overflow: hidden; transition: max-height .25s ease; }
 .chart-picker.open .ranking-options { max-height: 70px; }
 .ranking-options a { display: flex; align-items: center; min-height: 0; padding: 0 10px; border: 0; border-left: 1px solid var(--line); background: var(--beige-50); color: var(--muted); font-size: 15px; line-height: 1.15; opacity: 0; text-align: left; text-decoration: none; white-space: nowrap; transform: translateY(-8px); transition: opacity .2s ease, transform .25s ease, background .2s ease, padding .25s ease; }
