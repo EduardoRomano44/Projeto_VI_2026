@@ -28,6 +28,8 @@ const dictionaries = {
     'home.rankings.desc': 'How much? Burned area and fire counts, split by land cover or cause.',
     'home.changes.desc': 'What shifted? See which districts rose or fell from one year to the next.',
     'home.analysis.desc': 'How fast did we respond? Time to first intervention against fire duration, fire by fire.',
+    'home.docs.title': 'Documentation',
+    'home.docs.desc': 'New here? A quick guide to every view and how to read the charts.',
     'home.aboutTitle': 'About the data',
     'home.aboutText': 'Burned-area records from ICNF, joined with CAOP administrative boundaries.',
     'home.aboutLink': 'Visit ICNF',
@@ -205,7 +207,7 @@ const dictionaries = {
             items: [
               'Group by year, district or municipality.',
               'Click a bar to drill down: year -> districts -> municipalities.',
-              'Use “Priority” to sort by one land cover or cause, and “Ratio” to compare percentages instead of totals.',
+              'Click a land cover or cause in the sidebar legend to prioritise it, and use “Ratio” to compare percentages instead of totals.',
             ],
           },
           {
@@ -226,15 +228,6 @@ const dictionaries = {
               'Click a dot and use “View fire” to see it on the map.',
             ],
           },
-          {
-            view: 'weekday',
-            text: 'When do fires start? Fires by day of the week, compared with an average day, for each cause.',
-            items: [
-              'Filter by year, district or only large fires (over 100 ha).',
-              'Natural fires (lightning) have no weekly calendar, so they work as a reference: a weekly pattern points to human activity.',
-              'Select a bar and use “Go to map” to see those fires.',
-            ],
-          },
         ],
       },
       {
@@ -244,7 +237,7 @@ const dictionaries = {
           'The intervention analysis uses log scales: each step on the axis is ten times larger than the previous one.',
           'A single large fire can dominate a whole year or district, so compare totals with care.',
           'Some fires have no location or cause recorded: these appear as “Unknown” or with “location inferred”.',
-          'With few fires, differences may be just noise. The app warns you when the sample is small.',
+          'With few fires, differences may be just noise.',
         ],
       },
     ],
@@ -276,6 +269,8 @@ const dictionaries = {
     'home.rankings.desc': 'Quanto? Área ardida e número de incêndios, por ocupação do solo ou causa.',
     'home.changes.desc': 'O que mudou? Veja que distritos subiram ou desceram de um ano para o outro.',
     'home.analysis.desc': 'Que rapidez de resposta? Tempo até à primeira intervenção face à duração de cada incêndio.',
+    'home.docs.title': 'Documentação',
+    'home.docs.desc': 'Primeira vez? Um guia rápido de cada vista e de como ler os gráficos.',
     'home.aboutTitle': 'Sobre os dados',
     'home.aboutText': 'Registos de área ardida do ICNF, cruzados com os limites administrativos da CAOP.',
     'home.aboutLink': 'Visitar o ICNF',
@@ -432,7 +427,7 @@ const dictionaries = {
             items: [
               'Agrupe por ano, distrito ou concelho.',
               'Clique numa barra para descer de nível: ano -> distritos -> concelhos.',
-              'Use “Prioridade” para ordenar por uma ocupação ou causa, e “Rácio” para comparar percentagens em vez de totais.',
+              'Clique numa ocupação ou causa na legenda da barra lateral para lhe dar prioridade, e use “Rácio” para comparar percentagens em vez de totais.',
             ],
           },
           {
@@ -453,15 +448,6 @@ const dictionaries = {
               'Clique num ponto e use “Ver incêndio” para o ver no mapa.',
             ],
           },
-          {
-            view: 'weekday',
-            text: 'Quando começam? Incêndios por dia da semana, comparados com um dia médio, para cada causa.',
-            items: [
-              'Filtre por ano, distrito ou só incêndios grandes (mais de 100 ha).',
-              'Os incêndios naturais (raios) não seguem o calendário semanal, por isso servem de referência: um padrão semanal indica atividade humana.',
-              'Selecione uma barra e use “Ir para o mapa” para ver esses incêndios.',
-            ],
-          },
         ],
       },
       {
@@ -471,7 +457,6 @@ const dictionaries = {
           'A análise da intervenção usa escalas logarítmicas: cada passo no eixo é dez vezes maior do que o anterior.',
           'Um único incêndio grande pode dominar um ano ou distrito inteiro, por isso compare os totais com cuidado.',
           'Alguns incêndios não têm localização ou causa registada: aparecem como “Desconhecida” ou com “localização inferida”.',
-          'Com poucos incêndios, as diferenças podem ser apenas ruído. A aplicação avisa quando a amostra é pequena.',
         ],
       },
     ],

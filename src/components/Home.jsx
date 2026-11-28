@@ -47,6 +47,12 @@ export default function Home({ onOpen }) {
               <span className="home-card-open">{t('home.open')} →</span>
             </a>
           ))}
+          <a className="home-card" href="#docs" onClick={(event) => open(event, 'docs')}>
+            <ViewIcon view="docs" />
+            <h3>{t('home.docs.title')}</h3>
+            <p>{t('home.docs.desc')}</p>
+            <span className="home-card-open">{t('home.open')} →</span>
+          </a>
           <aside className="home-about">
             <span className="home-about-label">{t('home.aboutTitle')}</span>
             <p>{t('home.aboutText')}</p>

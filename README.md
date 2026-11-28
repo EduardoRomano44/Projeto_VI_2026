@@ -12,8 +12,6 @@ Aplicação web interativa para explorar os incêndios rurais em Portugal contin
 - **Quanto ardeu?** Rankings de área ardida e número de incêndios, por tipo de cobertura ou causa.
 - **O que mudou?** Distritos que subiram ou desceram de um ano para o outro.
 - **Quão rápida foi a resposta?** Tempo até à 1.ª intervenção vs. duração do incêndio.
-- **Quando começam?** Incêndios por dia da semana e por causa.
-
 ### Main actor
 **Responsável Municipal de Proteção Civil**: precisa de conhecer o histórico de incêndios do seu concelho e distrito, comparar com outras zonas e perceber padrões (causas, épocas, tempos de resposta) para apoiar a prevenção e o planeamento.
 
@@ -53,8 +51,6 @@ An interactive web app to explore wildfires in mainland Portugal from 2014 to 20
 - **How much burned?** Rankings of burned area and number of fires, by land cover or cause.
 - **What changed?** Districts that rose or fell from one year to the next.
 - **How fast was the response?** Time to first intervention vs. fire duration.
-- **When do fires start?** Fires by day of the week and by cause.
-
 ### Main actor
 **Municipal Civil Protection Officer**: needs to know the fire history of their municipality and district, compare it with other areas and understand patterns (causes, seasons, response times) to support prevention and planning.
 
