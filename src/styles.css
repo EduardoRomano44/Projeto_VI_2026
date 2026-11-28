@@ -48,7 +48,12 @@ nav a { display: flex; align-items: center; gap: 10px; min-height: 34px; padding
 .chart-picker { display: grid; gap: 0; border: 1px solid transparent; color: var(--muted); font-size: 15px; }
 .rankings-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 34px; padding: 5px 10px; border: 1px solid transparent; background: transparent; color: inherit; text-align: left; }
 .chart-picker.active .rankings-toggle { border-color: var(--beige-400); background: var(--beige-300); box-shadow: inset 3px 0 0 var(--ember); color: var(--moss-900); }
-.chevron { font-size: 20px; }
+.chevron { flex: none; color: var(--muted-2); transition: transform .25s ease, color .15s ease; }
+.chart-picker.open .chevron { transform: rotate(180deg); }
+.rankings-toggle:hover .chevron, .chart-picker.active .chevron { color: var(--moss-900); }
+@media (prefers-reduced-motion: reduce) {
+  .chevron { transition: none; }
+}
 .ranking-options { display: grid; max-height: 0; margin-left: 20px; overflow: hidden; transition: max-height .25s ease; }
 .chart-picker.open .ranking-options { max-height: 70px; }
 .ranking-options a { display: flex; align-items: center; min-height: 0; padding: 0 10px; border: 0; border-left: 1px solid var(--line); background: var(--beige-50); color: var(--muted); font-size: 15px; line-height: 1.15; opacity: 0; text-align: left; text-decoration: none; white-space: nowrap; transform: translateY(-8px); transition: opacity .2s ease, transform .25s ease, background .2s ease, padding .25s ease; }
@@ -70,8 +75,7 @@ nav a { display: flex; align-items: center; gap: 10px; min-height: 34px; padding
   .desktop-only p { max-width: 320px; margin: 0; color: var(--muted); font-size: 15px; line-height: 1.45; }
   .app-shell { display: none; }
 }
-.main-content { min-width: 0; margin-left: var(--sidebar-w); }
-.topbar { position: fixed; z-index: 10; top: 0; right: 0; left: 0; display: flex; justify-content: space-between; align-items: center; height: var(--topbar-h); padding: 0 32px; border-bottom: 3px solid var(--moss-700); background: var(--beige-50); }
+.main-content { min-width: 0; margin-left: var(--sidebar-w); }.topbar { position: fixed; z-index: 10; top: 0; right: 0; left: 0; display: flex; justify-content: space-between; align-items: center; height: var(--topbar-h); padding: 0 32px; border-bottom: 3px solid var(--moss-700); background: var(--beige-50); }
 .topbar-links { display: flex; align-items: center; gap: 20px; color: var(--muted); font-size: 16px; }
 .topbar-links a { text-decoration: none; }
 .topbar-links img { display: block; width: 19px; height: 19px; object-fit: contain; opacity: .7; }
@@ -124,12 +128,12 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .bar-row:not(.hovered) .bar-segment { opacity: .8; }
 .bar-row.hovered .bar-segment { filter: brightness(.9) saturate(1.25); stroke: var(--moss-900); stroke-width: 1.5; }
 .chart-tooltip { pointer-events: none; }
-.chart-tooltip .tooltip-background { fill: var(--moss-900); stroke: none; filter: drop-shadow(0 6px 18px rgba(35, 59, 50, .3)); }
-.chart-tooltip text { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 15px; fill: var(--beige-50); }
+.chart-tooltip .tooltip-background { fill: #fff; stroke: #87988a; stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgba(35, 59, 50, .18)); }
+.chart-tooltip text { font-family: "Trebuchet MS", "Segoe UI", sans-serif; font-size: 15px; fill: #1d2922; }
 .chart-tooltip .tooltip-title { font-size: 17px; font-weight: 700; }
-.chart-tooltip .tooltip-label, .chart-tooltip .tooltip-value { fill: var(--beige-50); }
+.chart-tooltip .tooltip-label, .chart-tooltip .tooltip-value { fill: #1d2922; }
 .chart-tooltip .tooltip-value { font-size: 14px; }
-.chart-tooltip .tooltip-divider { stroke: rgba(253, 250, 242, .4); stroke-width: 1; stroke-dasharray: 4 4; }
+.chart-tooltip .tooltip-divider { stroke: #6f7a72; stroke-width: 1; stroke-dasharray: 4 4; }
 .chart-tooltip .tooltip-total { font-size: 16px; font-weight: 700; }
 
 .nav-link.active { border-color: var(--beige-400); background: var(--beige-300); box-shadow: inset 3px 0 0 var(--ember); color: var(--moss-900); }
