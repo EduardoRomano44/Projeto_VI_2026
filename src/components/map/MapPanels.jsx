@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { useI18n } from '../../i18n.jsx';
-import { COVERS, causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
+import { COVERS, causeDescription, causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
 
 const orDash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
+const causeHint = (description) => (description ? { className: 'cause-hint', tabIndex: 0, 'data-hint': description } : {});
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
 
 export function StatCards({ year, setYear, years, summary, scopeLabel }) {
@@ -108,7 +109,7 @@ export function FireCard({ fire, districtName, municipalityName, onClose }) {
       <dl>
         <div><dt>{t('fire.area')}</dt><dd>{areaOrDash(fire.area_ha_total ?? fire.area_ha)}</dd></div>
         <div><dt>{t('fire.start')}</dt><dd>{fmtDate(fire.inicio, locale)}</dd></div>
-        <div><dt>{t('fire.cause')}</dt><dd>{fire.causa_tipo ? causeLabel(fire.causa_tipo, t) : '-'}{fire.causa_cod ? ` (${fire.causa_cod})` : ''}</dd></div>
+        <div><dt>{t('fire.cause')}</dt><dd{...causeHint(causeDescription(fire.causa_cod, t))}>{fire.causa_tipo ? causeLabel(fire.causa_tipo, t) : '-'}</dd></div>
         <div><dt>{t('fire.firstIntervention')}</dt><dd>{fmtMinutes(fire.t1i_min)}</dd></div>
         <div><dt>{t('fire.duration')}</dt><dd>{fmtMinutes(fire.dur_min)}</dd></div>
         <div><dt>{t('fire.sgif')}</dt><dd>{orDash(fire.sgif)}</dd></div>
