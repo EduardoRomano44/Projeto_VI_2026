@@ -1,5 +1,5 @@
 import { format, interpolateYlOrRd } from 'd3';
-import { causes } from '../../data/aggregate.js';
+import { causes, getCauseDescription } from '../../data/aggregate.js';
 
 export const WIDTH = 600;
 export const HEIGHT = 780;
@@ -23,6 +23,11 @@ export const COVERS = [
 export function causeLabel(tipo, t) {
   const cause = causes.find((item) => item.tipo === tipo);
   return cause ? t(`series.${cause.key}`) : tipo;
+}
+
+export function causeDescription(code, t) {
+  const desc = code ? getCauseDescription(code) : null;
+  return desc ? t('causeDesc')[desc] ?? desc : null;
 }
 
 export const NO_FILTERS = { cause: '', month: '', cover: '' };
