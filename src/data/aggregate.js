@@ -81,3 +81,5 @@ export function getRankingRows(groupBy, year, district) {
   const byYear = aggregate(fires, 'ano');
   return meta.anos.map((ano) => toRankingRow(ano, String(ano), meta.area_continente_ha, byYear.get(ano)));
 }
+
+export const getCauseDescription = (code) => getLoadedData()?.meta.causas?.[code]?.desc ?? null;

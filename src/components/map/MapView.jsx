@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { geoMercator, geoPath, scaleSequentialSqrt, select, zoom, zoomIdentity, zoomTransform } from 'd3';
 import { useI18n } from '../../i18n.jsx';
-import { HEIGHT, WIDTH, causeLabel, fireTitle, fmtArea, fmtCount, palette } from './mapShared.js';
+import { HEIGHT, WIDTH, causeLabel, fireTitle, fmtArea, palette } from './mapShared.js';
 
 const MAX_ZOOM = 12;
 const MAX_USER_ZOOM = 30;
@@ -82,11 +82,7 @@ export default function MapView({
       .on('mouseenter', (event) => select(event.currentTarget).raise())
       .on('mousemove', (event, feature) => {
         if (handlersRef.current.selected) return; // zoomed into a district: only fire tooltips
-        const stats = byDistrict.get(codeOf(feature));
-        showTip(event, names.get(codeOf(feature)) ?? codeOf(feature), [
-          t('map.tipFires', { n: fmtCount(stats?.n ?? 0) }),
-          t('map.tipArea', { v: fmtArea(stats?.area_ha ?? 0) }),
-        ]);
+        showTip(event, names.get(codeOf(feature)) ?? codeOf(feature), []);
       })
       .on('mouseleave', hideTip)
       .on('click', (event, feature) => {
@@ -128,15 +124,16 @@ export default function MapView({
     const svg = select(svgRef.current);
     const behavior = zoomRef.current;
     let target = zoomIdentity;
+    const withSlide = Boolean(selected) && selectedFire !== null;
     if (selected) {
-      target = fitTarget(false);
+      target = fitTarget(withSlide);
       behavior
         .scaleExtent([target.k, target.k * MAX_USER_ZOOM])
         .translateExtent([[-WIDTH, -HEIGHT], [2 * WIDTH, 2 * HEIGHT]]);
     } else {
       behavior.scaleExtent([1, 1]).translateExtent([[-Infinity, -Infinity], [Infinity, Infinity]]);
     }
-    slidRef.current = false;
+    slidRef.current = withSlide;
     svg.transition().duration(650).call(behavior.transform, target);
     svg.selectAll('path.district')
       .classed('selected', (feature) => codeOf(feature) === selected)

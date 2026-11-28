@@ -1,20 +1,14 @@
 /* Map Explorer: fills the viewport below the top bar, cards float with soft shadows. */
 .dashboard.map-dashboard {
-  --card-bg: #fffdf7;
-  --card-radius: 16px;
-  --card-shadow: 0 1px 2px rgba(35, 59, 50, .06), 0 8px 24px rgba(35, 59, 50, .08);
-  --accent: var(--ember);
   display: flex;
   flex-direction: column;
   gap: 14px;
   max-width: none;
-  height: calc(100vh - 14.3vh);
+  height: calc(100vh - var(--topbar-h));
   padding: 18px 32px 24px;
   overflow: hidden;
 }
 .map-dashboard .chart-heading { margin: 0; }
-.map-dashboard .section-kicker { display: none; }
-.map-dashboard h1 { font-size: 20px; }
 
 .map-grid { display: grid; flex: 1; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 24px; min-height: 0; }
 
@@ -49,13 +43,6 @@
 .map-toolbar { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; min-height: 52px; }
 .map-toolbar .toggle-buttons { flex: none; }
 .filter-bar { display: flex; flex: 0 1 auto; align-items: flex-end; gap: 8px; min-width: 0; }
-.filter { display: grid; gap: 3px; min-width: 0; color: var(--muted-2); font-size: 10px; letter-spacing: .09em; text-transform: uppercase; }
-.filter select { width: 100%; min-width: 0; max-width: 150px; height: 34px; padding: 0 26px 0 12px; border: 1px solid transparent; border-radius: 999px; background-color: var(--card-bg); box-shadow: var(--card-shadow); color: var(--ink); font-size: 12px; letter-spacing: 0; text-overflow: ellipsis; text-transform: none; }
-.filter select option { color: var(--ink); }
-.filter select:has(option:not([value=""]):checked) { border-color: var(--accent); background-color: var(--ember-soft); color: #8a3c17; }
-.map-toolbar .toggle-buttons { gap: 2px; padding: 3px; border-radius: 999px; background: var(--moss-100); }
-.map-toolbar .toggle-buttons button { height: 28px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font-size: 13px; }
-.map-toolbar .toggle-buttons button.selected { background: #fff; box-shadow: 0 1px 3px rgba(35, 59, 50, .18); color: var(--moss-700); }
 
 .map-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; border: 0; border-radius: var(--card-radius); background: var(--beige-50); box-shadow: var(--card-shadow); }
 .map-svg { display: block; width: 100%; height: 100%; }
@@ -97,6 +84,15 @@
 .fire-card dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 16px; margin: 12px 0 0; }
 .fire-card dt { color: var(--muted-2); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
 .fire-card dd { margin: 0; color: var(--ink); font-size: 13px; }
+.fire-card-desc { min-width: 0; }
+.fire-card-desc dd { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cause-hint { position: relative; cursor: help; }
+.cause-hint:hover dd, .cause-hint:focus-visible dd { color: var(--ember); }
+.cause-hint::after { content: attr(data-hint); position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; width: max-content; max-width: 300px; padding: 8px 12px; border-radius: 8px; background: var(--moss-900); box-shadow: 0 6px 18px rgba(35, 59, 50, .3); color: var(--beige-50); font-size: 12px; line-height: 1.4; opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .15s ease, transform .15s ease; }
+.cause-hint:hover::after, .cause-hint:focus-visible::after { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .cause-hint::after { transition: none; }
+}
 
 /* ---- small screens: normal scrolling page ---- */
 @media (max-width: 720px) {
