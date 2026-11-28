@@ -36,7 +36,7 @@ export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy
               <button className={!sortDescending ? 'selected' : ''} onClick={() => setSortDescending(false)} aria-label={t('rank.sortAsc')}>↓</button>
             </div>
           </div>
-          {groupBy === 'municipality' && <button type="button" className="analysis-view-fire" onClick={onViewMap}>{t('weekday.viewOnMap')} →</button>}
+          {groupBy === 'municipality' && <button type="button" className="analysis-view-fire" onClick={onViewMap}>{t('rank.viewOnMap')} →</button>}
         </div>
         <div className="rank-toggles">
           <ToggleChip checked={onlyPriority} onChange={setOnlyPriority} disabled={priority === 'total'} label={t('rank.onlyPriority')} />

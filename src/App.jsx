@@ -8,13 +8,12 @@ import { CHANGE_COLORS } from './components/slopeChart.js';
 import Home from './components/Home.jsx';
 import LanguageToggle from './components/LanguageToggle.jsx';
 import Sidebar from './components/Sidebar.jsx';
-import WeekdayByCause from './components/weekday/WeekdayByCause.jsx';
 import { causes, coverages, getDistricts, getRankingRows, years } from './data/aggregate.js';
 import { loadData } from './data/loadData.js';
 import { NO_FILTERS } from './components/map/mapShared.js';
 import { useI18n } from './i18n.jsx';
 
-const VIEWS = ['home', 'map', 'rankings', 'changes', 'analysis', 'weekday'];
+const VIEWS = ['home', 'map', 'rankings', 'changes', 'analysis'];
 
 const viewFromHash = () => {
   const name = window.location.hash.slice(1).split('-')[0];
@@ -41,7 +40,6 @@ export default function App() {
   const [analysisPins, setAnalysisPins] = useState({ cause: [], district: [] });
   const [mapFire, setMapFire] = useState(null);
   const [mapFilters, setMapFilters] = useState(NO_FILTERS);
-  const [weekdayFilters, setWeekdayFilters] = useState({ metric: 'count', year: null, district: null, largeOnly: false });
 
   useEffect(() => {
     const onHashChange = () => {
@@ -123,15 +121,10 @@ export default function App() {
         district: groupBy === 'municipality' ? district : null,
       };
     }
-    if (source === 'analysis') return { year, district: analysisPins.district.length === 1 ? analysisPins.district[0] : null };
-    return weekdayFilters;
+    return { year, district: analysisPins.district.length === 1 ? analysisPins.district[0] : null };
   };
 
   const applyViewFilters = (target, filters) => {
-    if (target === 'weekday') {
-      setWeekdayFilters((current) => ({ ...current, metric: filters.metric ?? current.metric, year: filters.year, district: filters.district }));
-      return;
-    }
     if (filters.year !== null) setYear(filters.year);
     if (target === 'map') {
       if (filters.metric) setMapMetric(filters.metric);
@@ -204,9 +197,7 @@ export default function App() {
           {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
           {status === 'ready' && view === 'changes' && <RankingChanges years={years} metric={mapMetric} setMetric={setMapMetric} />}
           {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} onViewMap={() => viewSelectionOnMap({ year, district, cause: null })} />}
-          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} pins={analysisPins} setPins={setAnalysisPins} categories={analysisCategories} onViewFire={viewFireOnMap} />}
-          {status === 'ready' && view === 'weekday' && <WeekdayByCause years={years} filters={weekdayFilters} setFilters={setWeekdayFilters} onViewMap={viewSelectionOnMap} />}
-        </div>
+          {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} pins={analysisPins} setPins={setAnalysisPins} categories={analysisCategories} onViewFire={viewFireOnMap} />}        </div>
       </div>
     </div>
     </>
