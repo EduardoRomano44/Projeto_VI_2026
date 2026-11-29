@@ -4,7 +4,7 @@ import { getLoadedData } from '../data/loadData.js';
 import './map/map.css';
 import MapView from './map/MapView.jsx';
 import { DistrictList, FilterBar, FireCard, FireList, StatCards } from './map/MapPanels.jsx';
-import { METRICS, palette } from './map/mapShared.js';
+import { METRICS, palette, withUnit } from './map/mapShared.js';
 import { useMapData, useMapGeometry } from './map/useMapData.js';
 import { useI18n } from '../i18n.jsx';
 
@@ -138,7 +138,7 @@ export default function MapExplorer({ year, setYear, years, metric, setMetric, s
                 <span>{selected ? t('map.fireSize') : metricLabel}</span>
                 <div className="legend-body">
                   <div className="legend-bar" style={{ background: `linear-gradient(to ${selected ? 'right' : 'top'}, ${legendStops})` }} />
-                  <div className="legend-scale"><span>{selected ? '0' : config.fmt(max)}</span><span>{selected ? legendMax.toFixed(1) : '0'}</span></div>
+                  <div className="legend-scale"><span>{selected ? '0' : withUnit(config.fmt(max), config.unit)}</span><span>{selected ? `${legendMax.toFixed(1)} ha` : '0'}</span></div>
                 </div>
               </div>
               {selected && fireStatus === 'loading' && <p className="map-status">{t('map.loadingFires')}</p>}

@@ -164,6 +164,7 @@ export default function InterventionAnalysis({ year, setYear, years, colorBy, se
           ariaLabel={t('analysis.chart')}
           renderTooltip={renderTooltip}
         />
+        <p className="map-note analysis-dot-note">{t('analysis.dotSize')}</p>
         {selectedFire && <button type="button" className="analysis-view-fire" onClick={() => onViewFire(selectedFire)}>{t('analysis.viewFire')} →</button>}
       </section>
     </main>

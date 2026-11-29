@@ -36,6 +36,7 @@ export default function App() {
   const [view, setView] = useState(() => viewFromHash() ?? 'home');
   const [mapMetric, setMapMetric] = useState('count');
   const [selectedDistrict, setSelectedDistrict] = useState(null);
+  const [mapResetKey, setMapResetKey] = useState(0);
   const [analysisColorBy, setAnalysisColorBy] = useState('cause');
   // Pinned causes and districts filter the scatterplot together and survive year / colour-by changes.
   const [analysisPins, setAnalysisPins] = useState({ cause: [], district: [] });
@@ -146,6 +147,11 @@ export default function App() {
 
   // Changing view carries over the filters of the view being left.
   const openView = (next) => {
+    if (next === 'map' && view === 'map' && selectedDistrict !== null) {
+      setSelectedDistrict(null);
+      setMapFire(null);
+      setMapResetKey((key) => key + 1);
+    }
     // The changes view has no year/district filters to carry over.
     const carriesFilters = ![next, view].some((name) => name === 'changes' || name === 'home' || name === 'docs');
     if (next !== view && carriesFilters) applyViewFilters(next, readFilters(view));
@@ -196,9 +202,9 @@ export default function App() {
           {view === 'docs' && <Docs onOpen={openView} />}
           {!isHome && status === 'loading' && <p>{t('app.loading')}</p>}
           {!isHome && status === 'error' && <p>{t('app.error')}</p>}
-          {status === 'ready' && view === 'map' && <MapExplorer year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
+          {status === 'ready' && view === 'map' && <MapExplorer key={mapResetKey} year={year} setYear={setYear} years={years} metric={mapMetric} setMetric={setMapMetric} selected={selectedDistrict} setSelected={setSelectedDistrict} selectedFire={mapFire} setSelectedFire={setMapFire} filters={mapFilters} setFilters={setMapFilters} />}
           {status === 'ready' && view === 'changes' && <RankingChanges years={years} metric={mapMetric} setMetric={setMapMetric} />}
-          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} onViewMap={() => viewSelectionOnMap({ year, district, cause: null })} />}
+          {status === 'ready' && view === 'rankings' && <RankingBurnedArea chartType={chartType} rows={rows} groupBy={groupBy} setGroupBy={setGroupBy} year={year} setYear={setYear} years={years} district={district} setDistrict={setDistrict} districts={getDistricts()} onBarClick={handleBarClick} priority={priority} setPriority={setPriority} series={activeSeries} sortDescending={sortDescending} setSortDescending={setSortDescending} normalized={normalized} setNormalized={setNormalized} onlyPriority={onlyPriority} setOnlyPriority={setOnlyPriority} onViewMap={() => viewSelectionOnMap({ year, district, cause: null })} />}
           {status === 'ready' && view === 'analysis' && <InterventionAnalysis year={year} setYear={setYear} years={years} colorBy={analysisColorBy} setColorBy={setAnalysisColorBy} pins={analysisPins} setPins={setAnalysisPins} categories={analysisCategories} onViewFire={viewFireOnMap} />}        </div>
       </div>
     </div>
