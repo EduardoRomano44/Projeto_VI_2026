@@ -30,18 +30,18 @@ export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy
               {districts.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
             </select>
           </label>}
-          <div className="filter"><span>{t('rank.order')}</span>
-            <div className="toggle-buttons" role="group" aria-label={t('rank.order')}>
-              <button className={sortDescending ? 'selected' : ''} onClick={() => setSortDescending(true)} aria-label={t('rank.sortDesc')}>↑</button>
-              <button className={!sortDescending ? 'selected' : ''} onClick={() => setSortDescending(false)} aria-label={t('rank.sortAsc')}>↓</button>
-            </div>
-          </div>
           <label className="filter filter-fixed"><span>{t('rank.priority')}</span>
             <select value={priority} onChange={(event) => setPriority(event.target.value)}>
               <option value="total">{t('rank.priorityNone')}</option>
               {series.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
             </select>
           </label>
+          <div className="filter"><span>{t('rank.order')}</span>
+            <div className="toggle-buttons" role="group" aria-label={t('rank.order')}>
+              <button className={sortDescending ? 'selected' : ''} onClick={() => setSortDescending(true)} aria-label={t('rank.sortDesc')}>↑</button>
+              <button className={!sortDescending ? 'selected' : ''} onClick={() => setSortDescending(false)} aria-label={t('rank.sortAsc')}>↓</button>
+            </div>
+          </div>
           {groupBy === 'municipality' && <button type="button" className="analysis-view-fire" onClick={onViewMap}>{t('rank.viewOnMap')} →</button>}
         </div>
         <div className="rank-toggles">
