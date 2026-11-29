@@ -7,11 +7,13 @@ export const HEIGHT = 780;
 export const fmtCount = format(',d');
 export const fmtArea = format(',.2f');
 
+export const withUnit = (text, unit) => (unit ? `${text} ${unit}` : text);
+
 export const palette = (t) => interpolateYlOrRd(0.08 + 0.92 * t);
 
 export const METRICS = {
-  count: { pick: (stats) => stats?.n ?? 0, fmt: fmtCount },
-  area: { pick: (stats) => stats?.area_ha ?? 0, fmt: fmtArea },
+  count: { pick: (stats) => stats?.n ?? 0, fmt: fmtCount, unit: '' },
+  area: { pick: (stats) => stats?.area_ha ?? 0, fmt: fmtArea, unit: 'ha' },
 };
 
 export const COVERS = [

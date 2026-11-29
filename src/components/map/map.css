@@ -23,8 +23,9 @@
 
 .map-list-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 30px; }
 .map-list-head h2 { margin: 0; color: var(--moss-900); font-size: 12px; letter-spacing: .09em; text-transform: uppercase; }
-.map-back { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--card-bg); box-shadow: var(--card-shadow); color: var(--moss-700); font-size: 13px; transition: background .15s ease; }
-.map-back:hover { background: var(--beige-300); }
+.map-back { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: #7a4a28; box-shadow: 0 2px 8px rgba(0, 0, 0, .28); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+.map-back:hover { background: #5c3719; transform: translateX(-2px); }
+.map-back:focus-visible { outline: 3px solid #7a4a28; outline-offset: 2px; }
 .map-note { margin: 0; color: var(--muted-2); font-size: 12px; }
 
 .rank-list { flex: 1; min-height: 0; margin: 0; padding: 6px; overflow-y: auto; border: 0; border-radius: var(--card-radius); background: var(--card-bg); box-shadow: var(--card-shadow); list-style: none; scrollbar-width: thin; }

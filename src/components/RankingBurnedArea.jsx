@@ -3,7 +3,7 @@ import ToggleChip from './ToggleChip.jsx';
 import './map/map.css';
 import { useI18n } from '../i18n.jsx';
 
-export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy, year, setYear, years, district, setDistrict, districts, onBarClick, priority, series, sortDescending, setSortDescending, normalized, setNormalized, onlyPriority, setOnlyPriority, onViewMap }) {
+export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy, year, setYear, years, district, setDistrict, districts, onBarClick, priority, setPriority, series, sortDescending, setSortDescending, normalized, setNormalized, onlyPriority, setOnlyPriority, onViewMap }) {
   const { t } = useI18n();
   const title = t(chartType === 'burned-area' ? 'nav.burnedArea' : 'nav.fireCount');
   return (
@@ -30,6 +30,12 @@ export default function RankingBurnedArea({ chartType, rows, groupBy, setGroupBy
               {districts.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
             </select>
           </label>}
+          <label className="filter filter-fixed"><span>{t('rank.priority')}</span>
+            <select value={priority} onChange={(event) => setPriority(event.target.value)}>
+              <option value="total">{t('rank.priorityNone')}</option>
+              {series.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
+            </select>
+          </label>
           <div className="filter"><span>{t('rank.order')}</span>
             <div className="toggle-buttons" role="group" aria-label={t('rank.order')}>
               <button className={sortDescending ? 'selected' : ''} onClick={() => setSortDescending(true)} aria-label={t('rank.sortDesc')}>↑</button>
