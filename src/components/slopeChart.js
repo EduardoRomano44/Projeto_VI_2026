@@ -2,7 +2,7 @@ import { format, max, scaleLinear, scaleOrdinal, scaleSqrt, select } from 'd3';
 
 export const CHANGE_COLORS = { up: '#d4452b', down: '#2f6fb5', flat: '#9a9a8a' };
 
-const MARGIN = { top: 40, bottom: 46, side: 150 };
+const MARGIN = { top: 40, bottom: 46, side: 160 };
 const LABEL_GAP = 14;
 const BADGE_GAP = 22;
 const DURATION = 500;
