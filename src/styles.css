@@ -169,7 +169,6 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .scatter-points circle { stroke: rgba(35, 64, 45, .55); stroke-width: .6; cursor: pointer; }
 .scatter-points circle:hover { stroke: var(--moss-900); stroke-width: 2; }
 .scatter-points circle.selected { stroke: var(--moss-900); stroke-width: 3; }
-.scatter-trend { stroke: var(--ink); stroke-dasharray: 7 5; stroke-linecap: round; stroke-width: 2.5; pointer-events: none; }
 .analysis-view-fire { position: absolute; top: 8px; right: 8px; z-index: 4; padding: 7px 14px; border: 1px solid var(--moss-700); border-radius: 999px; background: var(--moss-700); box-shadow: 0 2px 6px rgba(35, 59, 50, .2); color: var(--beige-50); font-size: 13px; }
 .analysis-view-fire:hover { background: var(--moss-900); }
 .analysis-top .analysis-view-fire, .rank-toolbar .analysis-view-fire { position: static; flex: none; }

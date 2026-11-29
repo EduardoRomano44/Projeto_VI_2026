@@ -11,24 +11,6 @@ const LOG_TICKS = [0, 1, 10, 100, 1000, 10000, 100000];
 
 const makeScale = (max, range) => scaleSymlog().constant(1).domain([0, max]).range(range);
 
-function fitTrend(points) {
-  if (points.length < 2) return null;
-  const xs = points.map((fire) => Math.log1p(fire.t1i_min));
-  const ys = points.map((fire) => Math.log1p(fire.dur_min));
-  const meanX = xs.reduce((total, value) => total + value, 0) / xs.length;
-  const meanY = ys.reduce((total, value) => total + value, 0) / ys.length;
-  let sxx = 0;
-  let sxy = 0;
-  xs.forEach((value, index) => {
-    sxx += (value - meanX) ** 2;
-    sxy += (value - meanX) * (ys[index] - meanY);
-  });
-  if (sxx === 0) return null;
-  const slope = sxy / sxx;
-  const intercept = meanY - slope * meanX;
-  return [Math.min(...xs), Math.max(...xs)].map((value) => [Math.expm1(value), Math.expm1(intercept + slope * value)]);
-}
-
 const ticksFor = (scale) => LOG_TICKS.filter((value) => value <= scale.domain()[1]);
 
 export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, onPointClick, onBackgroundClick, xLabel, yLabel, ariaLabel, renderTooltip }) {
@@ -64,9 +46,6 @@ export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf
     const labelX = layer('scatter-label scatter-label-x', 'text').attr('x', innerW / 2).attr('y', innerH + 46).attr('text-anchor', 'middle');
     const labelY = layer('scatter-label scatter-label-y', 'text').attr('transform', `translate(${-56},${innerH / 2}) rotate(-90)`).attr('text-anchor', 'middle');
     const dots = layer('scatter-points');
-    const trend = layer('scatter-trend', 'line').attr('clip-path', 'url(#scatter-clip)');
-    if (svg.select('#scatter-clip').empty()) svg.append('defs').append('clipPath').attr('id', 'scatter-clip').append('rect');
-    svg.select('#scatter-clip rect').attr('width', innerW).attr('height', innerH);
     yearText.style('font-size', `${Math.round(innerH * 0.3)}px`);
 
     // Resizing redraws immediately; only data changes animate.
@@ -132,17 +111,6 @@ export default function ScatterPlot({ points, year, xMax, yMax, areaMax, colorOf
         return fire.id === selectedId ? 1 : 0.75;
       });
     dots.selectAll('circle.selected').raise();
-
-    const line = fitTrend(points.filter(isVisible));
-    if (line) {
-      const [[x1, y1], [x2, y2]] = line;
-      if (trend.style('opacity') === '0' || trend.attr('x1') === null) {
-        trend.attr('x1', x(x1)).attr('y1', y(y1)).attr('x2', x(x1)).attr('y2', y(y1));
-      }
-      trend.transition(transition).attr('x1', x(x1)).attr('y1', y(y1)).attr('x2', x(x2)).attr('y2', y(y2)).style('opacity', 1);
-    } else {
-      trend.transition(transition).style('opacity', 0);
-    }
   }, [points, year, xMax, yMax, areaMax, colorOf, categoryOf, focusKey, selectedId, xLabel, yLabel, width, height]);
 
   useEffect(() => { setHover(null); }, [year, focusKey]);
