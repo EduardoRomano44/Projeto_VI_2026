@@ -239,7 +239,6 @@ const dictionaries = {
           'The intervention analysis uses log scales: each step on the axis is ten times larger than the previous one.',
           'A single large fire can dominate a whole year or district, so compare totals with care.',
           'Some fires have no location or cause recorded: these appear as “Unknown” or with “location inferred”.',
-          'With few fires, differences may be just noise.',
         ],
       },
     ],
