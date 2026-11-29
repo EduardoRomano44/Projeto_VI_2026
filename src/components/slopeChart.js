@@ -10,6 +10,7 @@ const DURATION = 500;
 const directionColor = scaleOrdinal().domain([-1, 0, 1]).range([CHANGE_COLORS.down, CHANGE_COLORS.flat, CHANGE_COLORS.up]);
 
 export const compact = format('.3~s');
+const withUnit = (text, unit) => (unit ? `${text} ${unit}` : text);
 export const colorOf = (delta) => directionColor(Math.sign(delta));
 export const signOf = (value) => (value > 0 ? '+' : value < 0 ? '-' : '');
 export const fmtPct = (pct, newLabel = 'new') => {
@@ -146,11 +147,11 @@ export function createSlopeChart(host) {
       .style('opacity', (d) => (isDim(d) ? 0.2 : 1))
       .style('font-weight', (d) => (isActive(d) ? 700 : 400));
     slopes.select('.slope-text-a .slope-name').text((d) => d.name);
-    slopes.select('.slope-text-a .slope-num').text((d) => compact(d.a));
-    slopes.select('.slope-text-b .slope-num').text((d) => compact(d.b));
+    slopes.select('.slope-text-a .slope-num').text((d) => withUnit(compact(d.a), state.unit));
+    slopes.select('.slope-text-b .slope-num').text((d) => withUnit(compact(d.b), state.unit));
     slopes.select('.slope-text-b .slope-name').text((d) => d.name);
-    slopes.select('.slope-hit title').text((d) => `${d.name}: ${compact(d.a)} → ${compact(d.b)}`);
-    slopes.select('.slope-hit').attr('aria-pressed', (d) => pinnedSet.has(d.code)).attr('aria-label', (d) => `${d.name}: ${compact(d.a)} → ${compact(d.b)}`);
+    slopes.select('.slope-hit title').text((d) => `${d.name}: ${withUnit(compact(d.a), state.unit)} → ${withUnit(compact(d.b), state.unit)}`);
+    slopes.select('.slope-hit').attr('aria-pressed', (d) => pinnedSet.has(d.code)).attr('aria-label', (d) => `${d.name}: ${withUnit(compact(d.a), state.unit)} → ${withUnit(compact(d.b), state.unit)}`);
     slopes.sort((p, q) => Number(isActive(p)) - Number(isActive(q)));
 
     const activeRows = rows.filter(isActive);
@@ -160,7 +161,7 @@ export function createSlopeChart(host) {
       MARGIN.top + 11,
       bottom - 11,
     );
-    const badgeText = (d) => (rankKey === 'delta' ? `${signOf(d.delta)}${compact(Math.abs(d.delta))}` : fmtPct(d.pct, state.newLabel));
+    const badgeText = (d) => (rankKey === 'delta' ? withUnit(`${signOf(d.delta)}${compact(Math.abs(d.delta))}`, state.unit) : fmtPct(d.pct, state.newLabel));
 
     badgeLayer.selectAll('g.slope-badge').data(activeRows, (d) => d.code)
       .join((enter) => {

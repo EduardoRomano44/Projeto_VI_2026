@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { geoMercator, geoPath, scaleSequentialSqrt, select, zoom, zoomIdentity, zoomTransform } from 'd3';
 import { useI18n } from '../../i18n.jsx';
-import { HEIGHT, WIDTH, causeLabel, fireTitle, fmtArea, palette } from './mapShared.js';
+import { HEIGHT, WIDTH, causeLabel, fireTitle, fmtArea, palette, withUnit } from './mapShared.js';
 
 const MAX_ZOOM = 12;
 const MAX_USER_ZOOM = 30;
@@ -95,7 +95,7 @@ export default function MapView({
       .classed('district-label', true)
       .attr('transform', (feature) => `translate(${path.centroid(feature)})`)
       .attr('fill', (feature) => (valueOf(feature) / max > 0.55 ? '#fff' : '#2b2118'))
-      .text((feature) => config.fmt(valueOf(feature)));
+      .text((feature) => withUnit(config.fmt(valueOf(feature)), config.unit));
   }, [geo, path, color, byDistrict, config, max, names, t]);
 
   useEffect(() => {

@@ -3,7 +3,7 @@ import { ascending as compareAsc, descending as compareDesc } from 'd3';
 import { aggregate, filterFires } from '../data/aggregate.js';
 import { getLoadedData } from '../data/loadData.js';
 import { useI18n } from '../i18n.jsx';
-import { METRICS } from './map/mapShared.js';
+import { METRICS, withUnit } from './map/mapShared.js';
 import YearRange from './YearRange.jsx';
 import { CHANGE_COLORS, colorOf, compact, createSlopeChart, fmtPct, signOf } from './slopeChart.js';
 import './map/map.css';
@@ -50,9 +50,9 @@ export default function RankingChanges({ years, metric, setMetric }) {
   const clearPins = () => setPinned([]);
 
   const showDelta = (row) => (mode === 'abs'
-    ? `${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`
+    ? withUnit(`${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`, config.unit)
     : fmtPct(row.pct, t('changes.new')));
-  const showSecondary = (row) => (mode === 'abs' ? fmtPct(row.pct, t('changes.new')) : `${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`);
+  const showSecondary = (row) => (mode === 'abs' ? fmtPct(row.pct, t('changes.new')) : withUnit(`${signOf(row.delta)}${config.fmt(Math.abs(row.delta))}`, config.unit));
 
   useEffect(() => {
     chartRef.current = createSlopeChart(hostRef.current);
@@ -62,8 +62,8 @@ export default function RankingChanges({ years, metric, setMetric }) {
   const chartLabel = t('changes.aria');
   const newLabel = t('changes.new');
   useEffect(() => {
-    chartRef.current.update({ rows, yearA, yearB, rankKey, hover, pinned, label: chartLabel, newLabel, onHover: setHover, onToggle: togglePin });
-  }, [rows, yearA, yearB, rankKey, hover, pinned, chartLabel, newLabel, togglePin]);
+    chartRef.current.update({ rows, yearA, yearB, rankKey, hover, pinned, unit: config.unit, label: chartLabel, newLabel, onHover: setHover, onToggle: togglePin });
+  }, [rows, yearA, yearB, rankKey, hover, pinned, config.unit, chartLabel, newLabel, togglePin]);
 
   const renderList = (title, items, direction) => {
     const open = openLists[direction];
@@ -94,7 +94,7 @@ export default function RankingChanges({ years, metric, setMetric }) {
                       onBlur={() => setHover(null)}
                     >
                       <span className="rank-index">{index + 1}</span>
-                      <span className="rank-name">{row.name}<small>{compact(row.a)} → {compact(row.b)}</small></span>
+                      <span className="rank-name">{row.name}<small>{withUnit(compact(row.a), config.unit)} → {withUnit(compact(row.b), config.unit)}</small></span>
                       <span className="rank-value change-value" style={{ color }}>
                         {showDelta(row)}
                         <small>{showSecondary(row)}</small>

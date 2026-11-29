@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n.jsx';
-import { COVERS, causeDescription, causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes } from './mapShared.js';
+import { COVERS, causeDescription, causeLabel, fireTitle, fmtArea, fmtCount, fmtDate, fmtMinutes, withUnit } from './mapShared.js';
 
 const orDash = (value) => (value === null || value === undefined || value === '' ? '-' : value);
 const areaOrDash = (value) => (value === null || value === undefined ? '-' : `${fmtArea(value)} ha`);
@@ -58,7 +58,7 @@ export function DistrictList({ rows, metric, onSelect, onHover }) {
           <button onClick={() => onSelect(row.code)} onMouseEnter={() => onHover(row.code)} onFocus={() => onHover(row.code)} onBlur={() => onHover(null)}>
             <span className="rank-index">{index + 1}</span>
             <span className="rank-name">{row.name}</span>
-            <span className="rank-value">{metric.fmt(row.value)}</span>
+            <span className="rank-value">{withUnit(metric.fmt(row.value), metric.unit)}</span>
           </button>
         </li>
       ))}
