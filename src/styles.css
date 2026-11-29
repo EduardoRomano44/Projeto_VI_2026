@@ -164,7 +164,7 @@ h1 { margin: 0; color: var(--moss-900); font-family: Georgia, serif; font-size: 
 .scatter-background { fill: transparent; }
 .scatter-year { fill: var(--beige-200); font-family: inherit; font-size: 150px; font-variant-numeric: lining-nums tabular-nums; font-weight: 600; pointer-events: none; }
 .scatter-plot .grid, .scatter-plot .axis, .scatter-label { pointer-events: none; }
-.scatter-label { fill: var(--muted); font-size: 15px; }
+.scatter-label { fill: var(--ink); font-size: 17px; font-weight: 700; }
 .scatter-plot .axis text { font-size: 13px; }
 .scatter-points circle { stroke: rgba(35, 64, 45, .55); stroke-width: .6; cursor: pointer; }
 .scatter-points circle:hover { stroke: var(--moss-900); stroke-width: 2; }
