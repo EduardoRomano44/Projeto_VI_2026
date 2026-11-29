@@ -5,6 +5,9 @@ import { HEIGHT, WIDTH, causeLabel, fireTitle, fmtArea, palette, withUnit } from
 
 const MAX_ZOOM = 12;
 const MAX_USER_ZOOM = 30;
+const MAX_FIRE_ZOOM = 60;
+const FIRE_WIDTH_FRACTION = 0.5;
+const FIRE_HEIGHT_FRACTION = 0.35;
 const DISTRICT_HEIGHT_FRACTION = 0.58;
 const DISTRICT_WIDTH_FRACTION = 0.9;
 const SLIDE_UP = HEIGHT * 0.17;
@@ -142,12 +145,28 @@ export default function MapView({
 
   const slide = selectedFire !== null;
   useEffect(() => {
-    if (!zoomRef.current || !selected || slidRef.current === slide) return;
-    slidRef.current = slide;
+    if (!geo || !path || !zoomRef.current || !selected) return;
     const svg = select(svgRef.current);
-    const { k } = zoomTransform(svg.node());
-    zoomRef.current.translateBy(svg.transition().duration(500), 0, (slide ? -SLIDE_UP : SLIDE_UP) / k);
-  }, [slide, selected]);
+    const behavior = zoomRef.current;
+    if (selectedFire === null) {
+      if (!slidRef.current) return;
+      slidRef.current = false;
+      svg.transition().duration(500).call(behavior.transform, fitTarget(false));
+      return;
+    }
+    const fireFeature = fireCollection?.features.find((item) => item.properties.id === selectedFire);
+    if (!fireFeature) return;
+    const [[x0, y0], [x1, y1]] = path.bounds(fireFeature);
+    const districtK = fitTransform(path, geo.features.find((item) => codeOf(item) === selected), false).k;
+    const k = Math.min(
+      MAX_FIRE_ZOOM,
+      Math.max(districtK, Math.min(FIRE_WIDTH_FRACTION * WIDTH / Math.max(x1 - x0, 1e-6), FIRE_HEIGHT_FRACTION * HEIGHT / Math.max(y1 - y0, 1e-6))),
+    );
+    const target = zoomIdentity.translate(WIDTH / 2 - (k * (x0 + x1)) / 2, HEIGHT / 2 - (k * (y0 + y1)) / 2 - SLIDE_UP).scale(k);
+    behavior.scaleExtent([districtK, Math.max(districtK * MAX_USER_ZOOM, k * 4)]);
+    slidRef.current = true;
+    svg.transition().duration(650).call(behavior.transform, target);
+  }, [selectedFire, fireCollection, geo, path, selected]);
 
   const zoomBy = (factor) => select(svgRef.current).transition().duration(250).call(zoomRef.current.scaleBy, factor);
   const resetZoom = () => select(svgRef.current).transition().duration(500).call(zoomRef.current.transform, fitTarget(slide));
